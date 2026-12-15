@@ -1135,12 +1135,6 @@ parameters:
 			path: src/Connection.php
 
 		-
-			message: '#^Parameter \#1 \$handle of function curl_getinfo expects resource, resource given\.$#'
-			identifier: argument.type
-			count: 1
-			path: src/Connection.php
-
-		-
 			message: '#^Parameter \#2 \$url of method yii\\elasticsearch\\Connection\:\:httpRequest\(\) expects string, array given\.$#'
 			identifier: argument.type
 			count: 5
