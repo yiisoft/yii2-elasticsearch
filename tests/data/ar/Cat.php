@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch\data\ar;
 
 /**
@@ -19,9 +21,10 @@ class Cat extends Animal
     /**
      *
      * @param self $record
-     * @param array $row
+     * @param array<mixed> $row
      */
-    public static function populateRecord($record, $row)
+    #[\Override]
+    public static function populateRecord($record, $row): void
     {
         parent::populateRecord($record, $row);
 

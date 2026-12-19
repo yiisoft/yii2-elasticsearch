@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
 use yii\base\Component;
@@ -19,7 +21,7 @@ use yii\helpers\Json;
  * Check the [Elasticsearch guide](https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html)
  * for details on these commands.
  *
- * @property-read array $aliasInfo
+ * @property-read array<mixed> $aliasInfo
  * @property-read mixed $indexRecoveryStats
  * @property-read mixed $indexStats
  * @property-read mixed $mapping
@@ -34,27 +36,27 @@ class Command extends Component
      */
     public $db;
     /**
-     * @var string|array the indexes to execute the query on. Defaults to null meaning all indexes
+     * @var string|array<mixed> the indexes to execute the query on. Defaults to null meaning all indexes
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-search.html#search-multi-index-type
      */
     public $index;
     /**
-     * @var string|array|null the types to execute the query on. Defaults to null meaning all types
+     * @var string|array<mixed>|null the types to execute the query on. Defaults to null meaning all types
      */
     public $type;
     /**
-     * @var array list of arrays or json strings that become parts of a query
+     * @var array<mixed> list of arrays or json strings that become parts of a query
      */
     public $queryParts;
     /**
-     * @var array options to be appended to the query URL, such as "search_type" for search or "timeout" for delete
+     * @var array<mixed> options to be appended to the query URL, such as "search_type" for search or "timeout" for delete
      */
     public $options = [];
 
 
     /**
      * Sends a request to the _search API and returns the result
-     * @param array $options URL options
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -81,7 +83,7 @@ class Command extends Component
 
     /**
      * Sends a request to the delete by query
-     * @param array $options URL options
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -109,8 +111,8 @@ class Command extends Component
 
     /**
      * Sends a suggest request to the _search API and returns the result
-     * @param string|array $suggester the suggester body
-     * @param array $options URL options
+     * @param string|array<mixed> $suggester the suggester body
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -139,9 +141,9 @@ class Command extends Component
      * Inserts a document into an index
      * @param string $index Index that the document belongs to.
      * @param string|null $type Type that the document belongs to.
-     * @param string|array $data json string or array of data to store
-     * @param string|null $id the documents id. If not specified Id will be automatically chosen
-     * @param array $options URL options
+     * @param string|array<mixed> $data json string or array of data to store
+     * @param int|string|null $id the documents id. If not specified Id will be automatically chosen
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -175,7 +177,7 @@ class Command extends Component
      * @param string $index Index that the document belongs to.
      * @param string|null $type Type that the document belongs to.
      * @param string $id the documents id.
-     * @param array $options URL options
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -197,7 +199,7 @@ class Command extends Component
      * @param string $index Index that the document belongs to.
      * @param string|null $type Type that the document belongs to.
      * @param string[] $ids the documents ids as values in array.
-     * @param array $options URL options
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -257,7 +259,7 @@ class Command extends Component
      * @param string $index Index that the document belongs to.
      * @param string|null $type Type that the document belongs to.
      * @param string $id the documents id.
-     * @param array $options URL options
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -278,7 +280,7 @@ class Command extends Component
      * @param string|null $type Type that the document belongs to.
      * @param string $id the documents id.
      * @param mixed $data
-     * @param array $options URL options
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -306,7 +308,7 @@ class Command extends Component
     /**
      * creates an index
      * @param string $index Index that the document belongs to.
-     * @param null|array $configuration
+     * @param null|array<mixed> $configuration
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -389,7 +391,7 @@ class Command extends Component
     }
 
     /**
-     * @return array
+     * @return array<mixed>
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/2.0/indices-aliases.html#alias-retrieving
@@ -403,7 +405,7 @@ class Command extends Component
     /**
      * @param string $alias
      *
-     * @return array
+     * @return array<mixed>
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/2.0/indices-aliases.html#alias-retrieving
@@ -421,7 +423,7 @@ class Command extends Component
     /**
      * @param string $alias
      *
-     * @return array
+     * @return array<mixed>
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
      */
@@ -433,7 +435,7 @@ class Command extends Component
     /**
      * @param string $index Index that the document belongs to.
      *
-     * @return array
+     * @return array<mixed>
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/2.0/indices-aliases.html#alias-retrieving
@@ -451,7 +453,7 @@ class Command extends Component
     /**
      * @param string $index Index that the document belongs to.
      * @param string $alias
-     * @param array $aliasParameters
+     * @param array<mixed> $aliasParameters
      *
      * @return bool
      * @throws Exception
@@ -460,7 +462,7 @@ class Command extends Component
      */
     public function addAlias($index, $alias, $aliasParameters = [])
     {
-        return (bool)$this->db->put([$index, '_alias', $alias], [], json_encode((object)$aliasParameters));
+        return (bool)$this->db->put([$index, '_alias', $alias], [], Json::encode((object)$aliasParameters));
     }
 
     /**
@@ -487,7 +489,7 @@ class Command extends Component
      *      ['remove' => ['index' => 'index2', 'alias' => 'alias2']],
      * ];
      * ~~~
-     * @param array $actions
+     * @param array<mixed> $actions
      *
      * @return bool
      * @throws Exception
@@ -496,7 +498,7 @@ class Command extends Component
      */
     public function aliasActions(array $actions)
     {
-        return (bool)$this->db->post(['_aliases'], [], json_encode(['actions' => $actions]));
+        return (bool)$this->db->post(['_aliases'], [], Json::encode(['actions' => $actions]));
     }
 
     /**
@@ -505,8 +507,8 @@ class Command extends Component
      * use [[updateAnalyzers()]] for it.
      *
      * @param string $index Index that the document belongs to.
-     * @param string|array $setting
-     * @param array $options URL options
+     * @param string|array<mixed>|null $setting
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -547,8 +549,8 @@ class Command extends Component
      * ~~~
      *
      * @param string $index Index that the document belongs to.
-     * @param string|array $setting
-     * @param array $options URL options
+     * @param string|array<mixed>|null $setting
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -592,7 +594,7 @@ class Command extends Component
     }
 
     /**
-     * @param array $options URL options
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -613,7 +615,7 @@ class Command extends Component
     }
 
     /**
-     * @param array $options URL options
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -701,8 +703,8 @@ class Command extends Component
     /**
      * @param string $index Index that the document belongs to.
      * @param string|null $type Type that the document belongs to.
-     * @param string|array $mapping
-     * @param array $options URL options
+     * @param string|array<mixed>|null $mapping
+     * @param array<mixed> $options URL options
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
@@ -762,17 +764,17 @@ class Command extends Component
     //  }
 
     /**
-     * @param $name
-     * @param $pattern
-     * @param $settings
-     * @param $mappings
+     * @param string $name
+     * @param string $pattern
+     * @param array<mixed> $settings
+     * @param array<mixed> $mappings
      * @param int $order
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-templates.html
      */
-    public function createTemplate($name, $pattern, $settings, $mappings, $order = 0)
+    public function createTemplate(string $name, mixed $pattern, array $settings, array $mappings, $order = 0)
     {
         $body = Json::encode([
             'template' => $pattern,
@@ -785,25 +787,25 @@ class Command extends Component
     }
 
     /**
-     * @param $name
+     * @param string $name
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-templates.html
      */
-    public function deleteTemplate($name)
+    public function deleteTemplate(string $name)
     {
         return $this->db->delete(['_template', $name]);
     }
 
     /**
-     * @param $name
+     * @param string $name
      * @return mixed
      * @throws Exception
      * @throws \yii\base\InvalidConfigException
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-templates.html
      */
-    public function getTemplate($name)
+    public function getTemplate(string $name)
     {
         return $this->db->get(['_template', $name]);
     }

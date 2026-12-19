@@ -12,8 +12,6 @@ This extension provides the [Elasticsearch](https://www.elastic.co/products/elas
 It includes basic querying/search support and also implements the `ActiveRecord` pattern that allows you to store active
 records in Elasticsearch.
 
-Documentation is at [docs/guide/README.md](docs/guide/README.md).
-
 [![Latest Stable Version](https://img.shields.io/packagist/v/yiisoft/yii2-elasticsearch.svg?style=for-the-badge&label=Stable&logo=packagist)](https://packagist.org/packages/yiisoft/yii2-elasticsearch)
 [![Total Downloads](https://img.shields.io/packagist/dt/yiisoft/yii2-elasticsearch.svg?style=for-the-badge&label=Downloads)](https://packagist.org/packages/yiisoft/yii2-elasticsearch)
 [![build](https://img.shields.io/github/actions/workflow/status/yiisoft/yii2-elasticsearch/build.yml?style=for-the-badge&logo=github&label=Build)](https://github.com/yiisoft/yii2-elasticsearch/actions?query=workflow%3Abuild)
@@ -32,14 +30,13 @@ Installation
 ------------
 
 > [!IMPORTANT]
-> - The minimum required [PHP](https://www.php.net/) version is PHP `7.4`.
-> - It works best with PHP `8`.
+> - The minimum required [PHP](https://www.php.net/) version is PHP `8.3`.
 
 The preferred way to install this extension is through [composer](https://getcomposer.org/download/):
 
 
 ```
-composer require --prefer-dist yiisoft/yii2-elasticsearch:"~2.1.0"
+composer require --prefer-dist yiisoft/yii2-elasticsearch:"~2.3.0"
 ```
 
 Configuration
@@ -62,6 +59,10 @@ return [
     ]
 ];
 ```
+
+## Documentation
+
+- [the guide](docs/guide/README.md)
 
 ## Security
 

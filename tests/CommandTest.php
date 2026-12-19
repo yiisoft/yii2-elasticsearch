@@ -6,8 +6,12 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use yii\elasticsearch\Command;
 
 /**
@@ -16,18 +20,16 @@ use yii\elasticsearch\Command;
  */
 class CommandTest extends TestCase
 {
-    /** @var Command */
-    private $command;
+    private Command $command;
 
+    #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
         $this->command = $this->getConnection()->createCommand();
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function aliasExists_noAliasesSet_returnsFalse(): void
     {
         $testAlias = 'test';
@@ -36,9 +38,7 @@ class CommandTest extends TestCase
         $this->assertFalse($aliasExists);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function aliasExists_AliasesAreSetButWithDifferentName_returnsFalse(): void
     {
         $index = 'alias_test';
@@ -55,9 +55,7 @@ class CommandTest extends TestCase
         $this->assertFalse($aliasExists);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function aliasExists_AliasIsSetWithSameName_returnsTrue(): void
     {
         $index = 'alias_test';
@@ -71,9 +69,7 @@ class CommandTest extends TestCase
         $this->assertTrue($aliasExists);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function getAliasInfo_noAliasSet_returnsEmptyArray(): void
     {
         $expectedResult = [];
@@ -83,16 +79,16 @@ class CommandTest extends TestCase
     }
 
     /**
-     * @test
-     * @dataProvider provideDataForGetAliasInfo
      *
      * @param string $index
      * @param string $type
-     * @param array $mapping
+     * @param array<mixed> $mapping
      * @param string $alias
-     * @param array $expectedResult
-     * @param array $aliasParameters
+     * @param array<mixed> $expectedResult
+     * @param array<mixed> $aliasParameters
      */
+    #[Test]
+    #[DataProvider('provideDataForGetAliasInfo')]
     public function getAliasInfo_singleAliasIsSet_returnsInfoForAlias(
         $index,
         $type,
@@ -120,9 +116,9 @@ class CommandTest extends TestCase
     }
 
     /**
-     * @return array
+     * @return array<mixed>
      */
-    public function provideDataForGetAliasInfo(): array
+    public static function provideDataForGetAliasInfo(): array
     {
         $index = 'alias_test';
         $type = 'alias_test_type';
@@ -239,9 +235,7 @@ class CommandTest extends TestCase
         ];
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function getIndexInfoByAlias_noAliasesSet_returnsEmptyArray(): void
     {
         $testAlias = 'test';
@@ -252,9 +246,7 @@ class CommandTest extends TestCase
         $this->assertEquals($expectedResult, $actualResult);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function getIndexInfoByAlias_oneIndexIsSetToAlias_returnsDataForThatIndex(): void
     {
         $index = 'alias_test';
@@ -275,9 +267,7 @@ class CommandTest extends TestCase
         $this->assertEquals($expectedResult, $actualResult);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function getIndexInfoByAlias_twoIndexesAreSetToSameAlias_returnsDataForBothIndexes(): void
     {
         $index1 = 'alias_test1';
@@ -307,9 +297,7 @@ class CommandTest extends TestCase
         $this->assertEquals($expectedResult, $actualResult);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function getIndexesByAlias_noAliasesSet_returnsEmptyArray(): void
     {
         $expectedResult = [];
@@ -320,9 +308,7 @@ class CommandTest extends TestCase
         $this->assertEquals($expectedResult, $actualResult);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function getIndexesByAlias_oneIndexIsSetToAlias_returnsArrayWithNameOfThatIndex(): void
     {
         $index = 'alias_test';
@@ -337,9 +323,7 @@ class CommandTest extends TestCase
         $this->assertEquals($expectedResult, $actualResult);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function getIndexesByAlias_twoIndexesAreSetToSameAlias_returnsArrayWithNamesForBothIndexes(): void
     {
         $index1 = 'alias_test1';
@@ -365,9 +349,7 @@ class CommandTest extends TestCase
         $this->assertEquals($expectedResult, $actualResult);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function getIndexAliases_noAliasesSet_returnsEmptyArray(): void
     {
         $index = 'alias_test';
@@ -379,9 +361,9 @@ class CommandTest extends TestCase
     }
 
     /**
-     * @test
      * @todo maybe add more test with alias settings
      */
+    #[Test]
     public function getIndexAliases_SingleAliasIsSet_returnsDataForThatAlias(): void
     {
         $index = 'alias_test';
@@ -399,9 +381,9 @@ class CommandTest extends TestCase
     }
 
     /**
-     * @test
      * @todo maybe add more test with alias settings
      */
+    #[Test]
     public function getIndexAliases_MultipleAliasesAreSet_returnsDataForThoseAliases(): void
     {
         $index = 'alias_test';
@@ -421,9 +403,7 @@ class CommandTest extends TestCase
         $this->assertEquals($expectedResult, $actualResult);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function removeAlias_noAliasIsSetForIndex_returnsFalse(): void
     {
         $index = 'alias_test';
@@ -436,9 +416,7 @@ class CommandTest extends TestCase
         $this->assertFalse($actualResult);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function removeAlias_aliasWasSetForIndex_returnsTrue(): void
     {
         $index = 'alias_test';
@@ -452,9 +430,7 @@ class CommandTest extends TestCase
         $this->assertTrue($actualResult);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function addAlias_aliasNonExistingIndex_returnsFalse(): void
     {
         $index = 'alias_test';
@@ -465,9 +441,7 @@ class CommandTest extends TestCase
         $this->assertFalse($actualResult);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function addAlias_aliasExistingIndex_returnsTrue(): void
     {
         $index = 'alias_test';
@@ -480,9 +454,7 @@ class CommandTest extends TestCase
         $this->assertTrue($actualResult);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function aliasActions_makingOperationOverNonExistingIndex_returnsFalse(): void
     {
         $index = 'alias_test';
@@ -496,9 +468,7 @@ class CommandTest extends TestCase
         $this->assertFalse($actualResult);
     }
 
-    /**
-     * @test
-     */
+    #[Test]
     public function aliasActions_makingOperationOverExistingIndex_returnsTrue(): void
     {
         $index = 'alias_test';
@@ -521,13 +491,13 @@ class CommandTest extends TestCase
             $cmd->createIndex('command-test');
         }
         $stats = $cmd->getIndexStats();
-        $this->assertArrayHasKey('_all', $stats, print_r(array_keys($stats), true));
-        $this->assertArrayHasKey('indices', $stats, print_r(array_keys($stats), true));
-        $this->assertArrayHasKey('command-test', $stats['indices'], print_r(array_keys($stats['indices']), true));
+        $this->assertArrayHasKey('_all', $stats);
+        $this->assertArrayHasKey('indices', $stats);
+        $this->assertArrayHasKey('command-test', $stats['indices']);
 
         $stats = $cmd->getIndexStats('command-test');
-        $this->assertArrayHasKey('_all', $stats, print_r(array_keys($stats), true));
-        $this->assertArrayHasKey('indices', $stats, print_r(array_keys($stats), true));
-        $this->assertArrayHasKey('command-test', $stats['indices'], print_r(array_keys($stats['indices']), true));
+        $this->assertArrayHasKey('_all', $stats);
+        $this->assertArrayHasKey('indices', $stats);
+        $this->assertArrayHasKey('command-test', $stats['indices']);
     }
 }

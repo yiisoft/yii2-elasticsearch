@@ -11,7 +11,7 @@ on:
       - '.gitignore'
       - '.gitattributes'
       - '.editorconfig'
-      - 'docker-compose.yml'
+      - 'compose.yml'
       - 'Makefile'
 
   push: *ignore-paths
@@ -37,20 +37,12 @@ jobs:
     strategy:
       matrix:
         php:
-          - 7.4
-          - 8.0
-          - 8.1
-          - 8.2
           - 8.3
           - 8.4
           - 8.5
 
         es:
           - 8.15.3
-          - 7.14.0
-          - 7.7.0
-          - 6.8.9
-          - 5.6.16
 
     steps:
       - name: Service elastisearch 8.15.3.
@@ -60,14 +52,6 @@ jobs:
         run: |
           docker network create somenetwork
           docker run -d --name elasticsearch --net somenetwork -p 9200:9200 -e "http.publish_host=127.0.0.1" -e "transport.host=127.0.0.1" -e "discovery.type=single-node" -e "indices.id_field_data.enabled=true" -e "xpack.security.enabled=false" "elasticsearch:${ES_VERSION}"
-
-      - name: Service elastisearch < 8.15.3.
-        if: matrix.es != '8.15.3'
-        env:
-          ES_VERSION: ${{ matrix.es }}
-        run: |
-          docker network create somenetwork
-          docker run -d --name elasticsearch --net somenetwork -p 9200:9200 -e "http.publish_host=127.0.0.1" -e "transport.host=127.0.0.1" "elasticsearch:${ES_VERSION}"
 
       - name: Checkout.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

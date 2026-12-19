@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
 use yii\debug\Panel;
@@ -24,10 +26,11 @@ use yii\web\YiiAsset;
  */
 class DebugPanel extends Panel
 {
-    public $db = 'elasticsearch';
+    public string $db = 'elasticsearch';
 
 
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         $this->actions['elasticsearch-query'] = [
             'class' => 'yii\\elasticsearch\\DebugAction',
@@ -39,6 +42,7 @@ class DebugPanel extends Panel
     /**
      * @inheritdoc
      */
+    #[\Override]
     public function getName()
     {
         return 'Elasticsearch';
@@ -47,6 +51,7 @@ class DebugPanel extends Panel
     /**
      * @inheritdoc
      */
+    #[\Override]
     public function getSummary()
     {
         $timings = $this->calculateTimings();
@@ -71,13 +76,16 @@ EOD;
     /**
      * @inheritdoc
      */
+    #[\Override]
     public function getDetail()
     {
+        /** @var \yii\web\View $view */
+        $view = \Yii::$app?->view;
         //Register YiiAsset in order to inject csrf token in ajax requests
-        YiiAsset::register(\Yii::$app->view);
+        YiiAsset::register($view);
 
         $timings = $this->calculateTimings();
-        ArrayHelper::multisort($timings, 3, SORT_DESC);
+        ArrayHelper::multisort($timings, [3], SORT_DESC);
         $rows = [];
         $i = 0;
         foreach ($timings as $logId => $timing) {
@@ -101,7 +109,7 @@ EOD;
                 ]);
             }
             $ajaxUrl = Url::to(['elasticsearch-query', 'logId' => $logId, 'tag' => $this->tag]);
-            \Yii::$app->view->registerJs(<<<JS
+            $view->registerJs(<<<JS
 $('#elastic-link-$i').on('click', function () {
     var result = $('#elastic-result-$i');
     result.html('Sending request...');
@@ -155,9 +163,13 @@ $rows
 HTML;
     }
 
-    private $_timings;
+    /** @var array<mixed>|null */
+    private ?array $_timings = null;
 
-    public function calculateTimings()
+    /**
+     * @return array<mixed>
+     */
+    public function calculateTimings(): array
     {
         if ($this->_timings !== null) {
             return $this->_timings;
@@ -190,8 +202,10 @@ HTML;
     /**
      * @inheritdoc
      */
+    #[\Override]
     public function save()
     {
+        /** @var \yii\debug\LogTarget $target */
         $target = $this->module->logTarget;
         $messages = $target->filterMessages($target->messages, Logger::LEVEL_PROFILE, ['yii\elasticsearch\Connection::httpRequest']);
 

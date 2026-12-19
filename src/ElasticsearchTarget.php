@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
 use yii\base\InvalidConfigException;
@@ -33,12 +35,12 @@ class ElasticsearchTarget extends Target
      */
     public $type = 'log';
     /**
-     * @var Connection|array|string the Elasticsearch connection object or the application component ID
+     * @var Connection|array<mixed>|string the Elasticsearch connection object or the application component ID
      * of the Elasticsearch connection.
      */
     public $db = 'elasticsearch';
     /**
-     * @var array $options URL options.
+     * @var array<mixed> $options URL options.
      */
     public $options = [];
     /**
@@ -56,7 +58,7 @@ class ElasticsearchTarget extends Target
     public $cacheContext = false;
 
     /**
-     * @var string Context message cache (can be used multiple times if context is appended to every message)
+     * @var array<mixed>|null Context message cache (can be used multiple times if context is appended to every message)
      */
     protected $_contextMessage = null;
 
@@ -65,7 +67,8 @@ class ElasticsearchTarget extends Target
      * This method will initialize the [[elasticsearch]] property to make sure it refers to a valid Elasticsearch connection.
      * @throws InvalidConfigException if [[elasticsearch]] is invalid.
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
         $this->db = Instance::ensure($this->db, Connection::class);
@@ -74,24 +77,25 @@ class ElasticsearchTarget extends Target
     /**
      * @inheritdoc
      */
-    public function export()
+    #[\Override]
+    public function export(): void
     {
         $messages = array_map([$this, 'prepareMessage'], $this->messages);
         $body = implode("\n", $messages) . "\n";
-        if ($this->db->dslVersion >= 7) {
-            $this->db->post([$this->index, '_bulk'], $this->options, $body);
+        /** @var Connection $db */
+        $db = $this->db;
+        if ($db->dslVersion >= 7) {
+            $db->post([$this->index, '_bulk'], $this->options, $body);
         } else {
-            $this->db->post([$this->index, $this->type, '_bulk'], $this->options, $body);
+            $db->post([$this->index, $this->type, '_bulk'], $this->options, $body);
         }
     }
 
     /**
-     * If [[includeContext]] property is false, returns context message normally.
-     * If [[includeContext]] is true, returns an empty string (so that context message in [[collect]] is not generated),
-     * expecting that context will be appended to every message in [[prepareMessage]].
-     * @return array the context information
+     * Returns the structured context for a log document.
+     * @return array<mixed> the context information
      */
-    protected function getContextMessage()
+    protected function getContextData(): array
     {
         if (null === $this->_contextMessage || !$this->cacheContext) {
             $this->_contextMessage = ArrayHelper::filter($GLOBALS, $this->logVars);
@@ -105,17 +109,18 @@ class ElasticsearchTarget extends Target
      * This method will filter the given messages with [[levels]] and [[categories]].
      * And if requested, it will also export the filtering result to specific medium (e.g. email).
      * Depending on the [[includeContext]] attribute, a context message will be either created or ignored.
-     * @param array $messages log messages to be processed. See [[Logger::messages]] for the structure
+     * @param array<mixed> $messages log messages to be processed. See [[Logger::messages]] for the structure
      * of each message.
      * @param bool $final whether this method is called at the end of the current application
      */
-    public function collect($messages, $final)
+    #[\Override]
+    public function collect($messages, $final): void
     {
         $this->messages = array_merge($this->messages, static::filterMessages($messages, $this->getLevels(), $this->categories, $this->except));
         $count = count($this->messages);
         if ($count > 0 && ($final || $this->exportInterval > 0 && $count >= $this->exportInterval)) {
             if (!$this->includeContext && $this->logContext) {
-                $context = $this->getContextMessage();
+                $context = $this->getContextData();
                 if (!empty($context)) {
                     $this->messages[] = [$context, Logger::LEVEL_INFO, 'application', YII_BEGIN_TIME];
                 }
@@ -133,7 +138,7 @@ class ElasticsearchTarget extends Target
 
     /**
      * Prepares a log message.
-     * @param array $message The log message to be formatted.
+     * @param array<mixed> $message The log message to be formatted.
      * @return string
      */
     public function prepareMessage($message)
@@ -153,7 +158,7 @@ class ElasticsearchTarget extends Target
 
         if (!is_string($text)) {
             // exceptions may not be serializable if in the call stack somewhere is a Closure
-            if ($text instanceof \Throwable || $text instanceof \Exception) {
+            if ($text instanceof \Throwable) {
                 $text = (string) $text;
             } else {
                 $text = VarDumper::export($text);
@@ -162,7 +167,7 @@ class ElasticsearchTarget extends Target
         $result['message'] = $text;
 
         if ($this->includeContext) {
-            $result['context'] = $this->getContextMessage();
+            $result['context'] = $this->getContextData();
         }
 
         $message = implode("\n", [

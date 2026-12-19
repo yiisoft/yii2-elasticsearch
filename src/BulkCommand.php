@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
 use yii\base\Component;
@@ -36,12 +38,12 @@ class BulkCommand extends Component
      */
     public $type;
     /**
-     * @var array|string Actions to be executed in this bulk command, given as either an array of arrays or as one newline-delimited string.
+     * @var array<mixed>|string Actions to be executed in this bulk command, given as either an array of arrays or as one newline-delimited string.
      * All actions except delete span two lines.
      */
     public $actions;
     /**
-     * @var array Options to be appended to the query URL.
+     * @var array<mixed> Options to be appended to the query URL.
      */
     public $options = [];
 
@@ -93,11 +95,11 @@ class BulkCommand extends Component
 
     /**
      * Adds an action to the command. Will overwrite existing actions if they are specified as a string.
-     * @param array $line1 First action expressed as an array (will be encoded to JSON automatically).
-     * @param array|null $line2 Second action expressed as an array (will be encoded to JSON automatically).
+     * @param array<mixed> $line1 First action expressed as an array (will be encoded to JSON automatically).
+     * @param array<mixed>|null $line2 Second action expressed as an array (will be encoded to JSON automatically).
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/7.x/docs-bulk.html
      */
-    public function addAction($line1, $line2 = null)
+    public function addAction($line1, $line2 = null): void
     {
         if (!is_array($this->actions)) {
             $this->actions = [];
@@ -118,7 +120,7 @@ class BulkCommand extends Component
      * @param string|null $type Type that the document belongs to. Can be set to null if the command has
      * a default type ([[BulkCommand::$type]]) assigned.
      */
-    public function addDeleteAction($id, $index = null, $type = null)
+    public function addDeleteAction($id, $index = null, $type = null): void
     {
         $actionData = ['_id' => $id];
 

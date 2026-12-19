@@ -6,21 +6,18 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\elasticsearch\Query;
 use yii\elasticsearch\QueryBuilder;
 
-/**
- * @group elasticsearch
- */
+#[Group('elasticsearch')]
 class QueryBuilderTest extends TestCase
 {
-    /**
-     * @var string ES version
-     */
-    private $version;
-
+    #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -31,13 +28,10 @@ class QueryBuilderTest extends TestCase
             $command->deleteIndex('builder-test');
         }
 
-        $info = $command->db->get('/');
-        $this->version = $info['version']['number'];
-
         $this->prepareDbData();
     }
 
-    private function prepareDbData()
+    private function prepareDbData(): void
     {
         $command = $this->getConnection()->createCommand();
         $command->setMapping('builder-test', 'article', [
@@ -68,9 +62,7 @@ class QueryBuilderTest extends TestCase
         $this->assertFalse(array_key_exists('match_all', $build['queryParts']), 'Match all should not be set');
     }
 
-    /**
-     * @group postfilter
-     */
+    #[Group('postfilter')]
     public function testQueryBuilderPostFilterQuery(): void
     {
         $postFilter = [

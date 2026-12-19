@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * @link https://www.yiiframework.com/
+ * @copyright Copyright (c) 2008 Yii Software LLC
+ * @license https://www.yiiframework.com/license/
+ */
+
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch\data\ar;
 
 /**
@@ -13,9 +21,10 @@ class Dog extends Animal
     /**
      *
      * @param self $record
-     * @param array $row
+     * @param array<mixed> $row
      */
-    public static function populateRecord($record, $row)
+    #[\Override]
+    public static function populateRecord($record, $row): void
     {
         parent::populateRecord($record, $row);
 
