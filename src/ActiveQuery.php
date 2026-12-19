@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
 use yii\db\ActiveQueryInterface;
@@ -83,13 +85,13 @@ class ActiveQuery extends Query implements ActiveQueryInterface
     /**
      * @event Event an event that is triggered when the query is initialized via [[init()]].
      */
-    public const EVENT_INIT = 'init';
+    public const string EVENT_INIT = 'init';
 
 
     /**
      * Constructor.
-     * @param string $modelClass the model class associated with this query
-     * @param array $config configurations to be applied to the newly created query object
+     * @param class-string<ActiveRecord> $modelClass the model class associated with this query
+     * @param array<mixed> $config configurations to be applied to the newly created query object
      */
     public function __construct($modelClass, $config = [])
     {
@@ -103,7 +105,8 @@ class ActiveQuery extends Query implements ActiveQueryInterface
      * an [[EVENT_INIT]] event. If you override this method, make sure you call the parent implementation at the end
      * to ensure triggering of the event.
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
         $this->trigger(self::EVENT_INIT);
@@ -111,10 +114,11 @@ class ActiveQuery extends Query implements ActiveQueryInterface
 
     /**
      * Creates a DB command that can be used to execute this query.
-     * @param Connection $db the DB connection used to create the DB command.
+     * @param Connection|null $db the DB connection used to create the DB command.
      * If null, the DB connection returned by [[modelClass]] will be used.
      * @return Command the created DB command instance.
      */
+    #[\Override]
     public function createCommand($db = null)
     {
         if ($this->primaryModel !== null) {
@@ -137,7 +141,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
             }
         }
 
-        /* @var $modelClass ActiveRecord */
+        /** @var class-string<ActiveRecord> $modelClass */
         $modelClass = $this->modelClass;
         if ($db === null) {
             $db = $modelClass::getDb();
@@ -157,10 +161,11 @@ class ActiveQuery extends Query implements ActiveQueryInterface
 
     /**
      * Executes query and returns all results as an array.
-     * @param Connection $db the DB connection used to create the DB command.
+     * @param Connection|null $db the DB connection used to create the DB command.
      * If null, the DB connection returned by [[modelClass]] will be used.
-     * @return array the query results. If the query results in nothing, an empty array will be returned.
+     * @return array<ActiveRecord|array<mixed>> the query results. If the query results in nothing, an empty array will be returned.
      */
+    #[\Override]
     public function all($db = null)
     {
         return parent::all($db);
@@ -168,8 +173,8 @@ class ActiveQuery extends Query implements ActiveQueryInterface
 
     /**
      * Converts found rows into model instances
-     * @param array $rows
-     * @return array
+     * @param array<mixed> $rows
+     * @return array<mixed>
      * @since 2.0.4
      */
     private function createModels($rows)
@@ -188,7 +193,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
                 $models[$key] = $row;
             }
         } else {
-            /* @var $class ActiveRecord */
+            /** @var class-string<ActiveRecord> $class */
             $class = $this->modelClass;
             if ($this->indexBy === null) {
                 foreach ($rows as $row) {
@@ -219,6 +224,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
      * @inheritdoc
      * @since 2.0.4
      */
+    #[\Override]
     public function populate($rows)
     {
         if (empty($rows)) {
@@ -240,12 +246,13 @@ class ActiveQuery extends Query implements ActiveQueryInterface
 
     /**
      * Executes query and returns a single row of result.
-     * @param Connection $db the DB connection used to create the DB command.
+     * @param Connection|null $db the DB connection used to create the DB command.
      * If null, the DB connection returned by [[modelClass]] will be used.
-     * @return ActiveRecord|array|null a single row of query result. Depending on the setting of [[asArray]],
+     * @return ActiveRecord|array<mixed>|null a single row of query result. Depending on the setting of [[asArray]],
      * the query result may be either an array or an ActiveRecord object. Null will be returned
      * if the query results in nothing.
      */
+    #[\Override]
     public function one($db = null)
     {
         if (($result = parent::one($db)) === false) {
@@ -253,7 +260,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
         }
         if ($this->asArray) {
             // TODO implement with()
-            //            /* @var $modelClass ActiveRecord */
+            //            /** @var class-string<ActiveRecord> $modelClass */
             //            $modelClass = $this->modelClass;
             //            $model = $result['_source'];
             //            $pk = $modelClass::primaryKey()[0];
@@ -268,7 +275,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
             //            }
             return $result;
         } else {
-            /* @var $class ActiveRecord */
+            /** @var class-string<ActiveRecord> $class */
             $class = $this->modelClass;
             $model = $class::instantiate($result);
             $class = get_class($model);
@@ -286,6 +293,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
     /**
      * @inheritdoc
      */
+    #[\Override]
     public function search($db = null, $options = [])
     {
         if ($this->emulateExecution) {
@@ -326,6 +334,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
     /**
      * @inheritdoc
      */
+    #[\Override]
     public function column($field, $db = null)
     {
         if ($field === '_id') {

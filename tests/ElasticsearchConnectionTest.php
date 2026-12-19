@@ -6,13 +6,14 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\elasticsearch\Connection;
 
-/**
- * @group elasticsearch
- */
+#[Group('elasticsearch')]
 class ElasticsearchConnectionTest extends TestCase
 {
     public function testOpen(): void
@@ -24,7 +25,7 @@ class ElasticsearchConnectionTest extends TestCase
         }
 
         $connection = new Connection();
-        $connection->autodetectCluster;
+        $connection->autodetectCluster = true;
         $connection->nodes = [
             ['http_address' => $esHost],
         ];

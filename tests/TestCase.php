@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch;
 
 use yii\di\Container;
@@ -18,7 +20,8 @@ use Yii;
  */
 abstract class TestCase extends \PHPUnit\Framework\TestCase
 {
-    public static $params;
+    /** @var array<mixed>|null */
+    public static ?array $params = null;
 
 
     /**
@@ -27,19 +30,20 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
      * @param  mixed $default default value to use when param is not set.
      * @return mixed  the value of the configuration param
      */
-    public static function getParam($name, $default = null)
+    public static function getParam(string $name, mixed $default = null): mixed
     {
         if (static::$params === null) {
             static::$params = require(__DIR__ . '/data/config.php');
         }
 
-        return isset(static::$params[$name]) ? static::$params[$name] : $default;
+        return static::$params[$name] ?? $default;
     }
 
     /**
      * Clean up after test.
      * By default the application created with [[mockApplication]] will be destroyed.
      */
+    #[\Override]
     protected function tearDown(): void
     {
         parent::tearDown();
@@ -49,10 +53,10 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     /**
      * Populates Yii::$app with a new application
      * The application will be destroyed on tearDown() automatically.
-     * @param array $config The application configuration, if needed
+     * @param array<mixed> $config The application configuration, if needed
      * @param string $appClass name of the application class to create
      */
-    protected function mockApplication($config = [], $appClass = '\yii\console\Application')
+    protected function mockApplication(array $config = [], string $appClass = '\yii\console\Application'): void
     {
         new $appClass(ArrayHelper::merge([
             'id' => 'testapp',
@@ -61,7 +65,10 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         ], $config));
     }
 
-    protected function mockWebApplication($config = [], $appClass = '\yii\web\Application')
+    /**
+     * @param array<mixed> $config
+     */
+    protected function mockWebApplication(array $config = [], string $appClass = '\yii\web\Application'): void
     {
         new $appClass(ArrayHelper::merge([
             'id' => 'testapp',
@@ -86,6 +93,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         Yii::$container = new Container();
     }
 
+    #[\Override]
     protected function setUp(): void
     {
         $this->mockApplication();
@@ -101,7 +109,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
      * @param  bool    $reset whether to clean up the test database
      * @return Connection
      */
-    public function getConnection($reset = true)
+    public function getConnection(bool $reset = true): Connection
     {
         $config = self::getParam('elasticsearch');
         $db = new Connection($config);
@@ -113,23 +121,10 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * Invokes a inaccessible method.
-     * @param $object
-     * @param $method
-     * @param array $args
-     * @param bool $revoke whether to make method inaccessible after execution
-     * @return mixed
+     * @param array<mixed> $args
      */
-    protected function invokeMethod($object, $method, $args = [], $revoke = true)
+    protected function invokeMethod(object $object, string $method, array $args = []): mixed
     {
-        $reflection = new \ReflectionObject($object);
-        $method = $reflection->getMethod($method);
-        $method->setAccessible(true);
-        $result = $method->invokeArgs($object, $args);
-        if ($revoke) {
-            $method->setAccessible(false);
-        }
-
-        return $result;
+        return (new \ReflectionMethod($object, $method))->invokeArgs($object, $args);
     }
 }

@@ -1,0 +1,33 @@
+<?php
+
+namespace yii\base;
+
+class BaseObject {}
+
+namespace yii\test;
+
+abstract class DbFixture
+{
+    /** @var \yii\base\BaseObject|array<mixed>|string Instance::ensure() accepts any BaseObject. */
+    public $db;
+}
+
+namespace yii\db;
+
+abstract class BaseActiveRecord
+{
+    /**
+     * @param string|int|null $name
+     * @return bool
+     */
+    public function hasAttribute($name) {}
+}
+
+interface ActiveRecordInterface {}
+
+/**
+ * Queries using asArray() return rows instead of records.
+ * @method array<ActiveRecordInterface|array<mixed>> all(mixed $db = null)
+ * @method ActiveRecordInterface|array<mixed>|null one(mixed $db = null)
+ */
+trait ActiveRelationTrait {}

@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch;
 
 use yii\elasticsearch\ActiveDataProvider;
@@ -16,6 +18,7 @@ use yiiunit\extensions\elasticsearch\data\ar\Customer;
 
 class ActiveDataProviderTest extends TestCase
 {
+    #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -156,6 +159,7 @@ class ActiveDataProviderTest extends TestCase
         ]);
 
         $pagination = $provider->getPagination();
+        $this->assertNotFalse($pagination);
         $this->assertEquals(0, $pagination->getPageCount());
         $this->assertCount(2, $provider->getModels());
         $this->assertEquals(2, $pagination->getPageCount());

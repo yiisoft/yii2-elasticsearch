@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * @link https://www.yiiframework.com/
+ * @copyright Copyright (c) 2008 Yii Software LLC
+ * @license https://www.yiiframework.com/license/
+ */
+
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch\data\ar;
 
 use yii\elasticsearch\ActiveQuery;
@@ -9,15 +17,15 @@ use yii\elasticsearch\Command;
  * Class Order
  *
  * @property integer $id
- * @property integer $customer_id
+ * @property int|null $customer_id
  * @property integer $created_at
- * @property string $total
- * @property array $itemsArray
+ * @property float|int $total
+ * @property int[]|null $itemsArray
  *
  * @property-read Item[] $expensiveItemsUsingViaWithCallable
  * @property-read Item[] $cheapItemsUsingViaWithCallable
  * @property-read Item[] $itemsByArrayValue
- * @property-read Customer $customer
+ * @property-read Customer|null $customer
  * @property-read OrderItem[] $orderItems
  * @property-read Item[] $items
  * @property-read Item[] $itemsIndexed
@@ -32,12 +40,12 @@ class Order extends ActiveRecord
         return ['customer_id', 'created_at', 'total', 'itemsArray'];
     }
 
-    public function getCustomer()
+    public function getCustomer(): \yii\db\ActiveQueryInterface
     {
         return $this->hasOne(Customer::class, ['_id' => 'customer_id']);
     }
 
-    public function getOrderItems()
+    public function getOrderItems(): \yii\db\ActiveQueryInterface
     {
         return $this->hasMany(OrderItem::class, ['order_id' => '_id']);
     }
@@ -45,18 +53,18 @@ class Order extends ActiveRecord
     /**
      * A relation to Item defined via array valued attribute
      */
-    public function getItemsByArrayValue()
+    public function getItemsByArrayValue(): \yii\db\ActiveQueryInterface
     {
         return $this->hasMany(Item::class, ['_id' => 'itemsArray'])->indexBy('_id');
     }
 
-    public function getItems()
+    public function getItems(): \yii\db\ActiveQueryInterface
     {
         return $this->hasMany(Item::class, ['_id' => 'item_id'])
             ->via('orderItems')->orderBy('_id');
     }
 
-    public function getExpensiveItemsUsingViaWithCallable()
+    public function getExpensiveItemsUsingViaWithCallable(): \yii\db\ActiveQueryInterface
     {
         return $this->hasMany(Item::class, ['_id' => 'item_id'])
             ->via('orderItems', function (ActiveQuery $q) {
@@ -64,7 +72,7 @@ class Order extends ActiveRecord
             });
     }
 
-    public function getCheapItemsUsingViaWithCallable()
+    public function getCheapItemsUsingViaWithCallable(): \yii\db\ActiveQueryInterface
     {
         return $this->hasMany(Item::class, ['_id' => 'item_id'])
             ->via('orderItems', function (ActiveQuery $q) {
@@ -72,13 +80,13 @@ class Order extends ActiveRecord
             });
     }
 
-    public function getItemsIndexed()
+    public function getItemsIndexed(): \yii\db\ActiveQueryInterface
     {
         return $this->hasMany(Item::class, ['_id' => 'item_id'])
             ->via('orderItems')->indexBy('_id');
     }
 
-    public function getItemsInOrder1()
+    public function getItemsInOrder1(): \yii\db\ActiveQueryInterface
     {
         return $this->hasMany(Item::class, ['_id' => 'item_id'])
             ->via('orderItems', function ($q) {
@@ -86,7 +94,7 @@ class Order extends ActiveRecord
             })->orderBy('name');
     }
 
-    public function getItemsInOrder2()
+    public function getItemsInOrder2(): \yii\db\ActiveQueryInterface
     {
         return $this->hasMany(Item::class, ['_id' => 'item_id'])
             ->via('orderItems', function ($q) {
@@ -94,7 +102,7 @@ class Order extends ActiveRecord
             })->orderBy('name');
     }
 
-    public function getBooks()
+    public function getBooks(): \yii\db\ActiveQueryInterface
     {
         return $this->hasMany(Item::class, ['_id' => 'item_id'])
             ->via('orderItems')
@@ -105,7 +113,7 @@ class Order extends ActiveRecord
      * sets up the index for this record
      * @param Command $command
      */
-    public static function setUpMapping($command)
+    public static function setUpMapping($command): void
     {
         $command->setMapping(static::index(), static::type(), [
             'properties' => [

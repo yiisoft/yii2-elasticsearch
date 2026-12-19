@@ -6,15 +6,17 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch;
 
+use PHPUnit\Framework\Attributes\Group;
 use yiiunit\extensions\elasticsearch\data\ar\Item;
 
-/**
- * @group elasticsearch
- */
+#[Group('elasticsearch')]
 class ActiveQueryTest extends TestCase
 {
+    #[\Override]
     protected function setUp(): void
     {
         parent::setUp();

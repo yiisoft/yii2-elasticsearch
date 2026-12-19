@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
 use yii\base\BaseObject;
@@ -29,7 +31,7 @@ class QueryBuilder extends BaseObject
     /**
      * Constructor.
      * @param Connection $connection the database connection.
-     * @param array $config name-value pairs that will be used to initialize the object properties
+     * @param array<mixed> $config name-value pairs that will be used to initialize the object properties
      */
     public function __construct($connection, $config = [])
     {
@@ -40,7 +42,7 @@ class QueryBuilder extends BaseObject
     /**
      * Generates query from a [[Query]] object.
      * @param Query $query the [[Query]] object from which the query will be generated
-     * @return array the generated SQL statement (the first array element) and the corresponding
+     * @return array<mixed> the generated SQL statement (the first array element) and the corresponding
      * parameters to be bound to the SQL statement (the second array element).
      */
     public function build($query)
@@ -66,7 +68,7 @@ class QueryBuilder extends BaseObject
         if ($query->limit !== null && $query->limit >= 0) {
             $parts['size'] = $query->limit;
         }
-        if ($query->offset > 0) {
+        if (is_numeric($query->offset) && $query->offset > 0) {
             $parts['from'] = (int)$query->offset;
         }
         if (isset($query->minScore)) {
@@ -133,8 +135,10 @@ class QueryBuilder extends BaseObject
 
     /**
      * adds order by condition to the query
+     * @param array<mixed>|null $columns
+     * @return array<mixed>
      */
-    public function buildOrderBy($columns)
+    public function buildOrderBy(?array $columns): array
     {
         if (empty($columns)) {
             return [];
@@ -164,7 +168,10 @@ class QueryBuilder extends BaseObject
         return $orders;
     }
 
-    public function buildQueryFromWhere($condition)
+    /**
+     * @return array<mixed>|null
+     */
+    public function buildQueryFromWhere(mixed $condition): ?array
     {
         $where = $this->buildCondition($condition);
         if ($where) {
@@ -182,10 +189,10 @@ class QueryBuilder extends BaseObject
     /**
      * Parses the condition specification and generates the corresponding SQL expression.
      *
-     * @param string|array $condition the condition specification. Please refer to [[Query::where()]] on how to specify a condition.
+     * @param string|array<mixed> $condition the condition specification. Please refer to [[Query::where()]] on how to specify a condition.
      * @throws \yii\base\InvalidArgumentException if unknown operator is used in query
      * @throws \yii\base\NotSupportedException if string conditions are used in where
-     * @return string the generated SQL expression
+     * @return array<mixed>|null the generated query condition
      */
     public function buildCondition($condition)
     {
@@ -234,7 +241,10 @@ class QueryBuilder extends BaseObject
         }
     }
 
-    private function buildHashCondition($condition)
+    /**
+     * @return array<mixed>
+     */
+    private function buildHashCondition(mixed $condition): array
     {
         $parts = $emptyFields = [];
         foreach ($condition as $attribute => $value) {
@@ -264,7 +274,11 @@ class QueryBuilder extends BaseObject
         return [ 'bool' => $query ];
     }
 
-    private function buildNotCondition($operator, $operands)
+    /**
+     * @param array<mixed> $operands
+     * @return array<mixed>
+     */
+    private function buildNotCondition(string $operator, array $operands): array
     {
         if (count($operands) != 1) {
             throw new InvalidArgumentException("Operator '$operator' requires exactly one operand.");
@@ -282,7 +296,11 @@ class QueryBuilder extends BaseObject
         ];
     }
 
-    private function buildBoolCondition($operator, $operands)
+    /**
+     * @param array<mixed> $operands
+     * @return array<mixed>|null
+     */
+    private function buildBoolCondition(string $operator, array $operands): ?array
     {
         $parts = [];
         if ($operator === 'and') {
@@ -312,7 +330,11 @@ class QueryBuilder extends BaseObject
         }
     }
 
-    private function buildBetweenCondition($operator, $operands)
+    /**
+     * @param array<mixed> $operands
+     * @return array<mixed>
+     */
+    private function buildBetweenCondition(string $operator, array $operands): array
     {
         if (!isset($operands[0], $operands[1], $operands[2])) {
             throw new InvalidArgumentException("Operator '$operator' requires three operands.");
@@ -330,9 +352,13 @@ class QueryBuilder extends BaseObject
         return $filter;
     }
 
-    private function buildInCondition($operator, $operands)
+    /**
+     * @param array<mixed> $operands
+     * @return array<mixed>
+     */
+    private function buildInCondition(string $operator, array $operands): array
     {
-        if (!isset($operands[0], $operands[1]) || !is_array($operands)) {
+        if (!isset($operands[0], $operands[1])) {
             throw new InvalidArgumentException("Operator '$operator' requires array of two operands: column and values");
         }
 
@@ -415,8 +441,8 @@ class QueryBuilder extends BaseObject
      * Builds a half-bounded range condition
      * (for "gt", ">", "gte", ">=", "lt", "<", "lte", "<=" operators)
      * @param string $operator
-     * @param array $operands
-     * @return array Filter expression
+     * @param array<mixed> $operands
+     * @return array<mixed> Filter expression
      */
     private function buildHalfBoundedRangeCondition($operator, $operands)
     {
@@ -458,17 +484,28 @@ class QueryBuilder extends BaseObject
         return $filter;
     }
 
-    protected function buildCompositeInCondition($operator, $columns, $values)
+    /**
+     * @param array<mixed> $columns
+     * @param array<mixed> $values
+     */
+    protected function buildCompositeInCondition(string $operator, array $columns, array $values): never
     {
         throw new NotSupportedException('composite in is not supported by Elasticsearch.');
     }
 
-    private function buildLikeCondition($operator, $operands)
+    /**
+     * @param array<mixed> $operands
+     */
+    private function buildLikeCondition(string $operator, array $operands): never
     {
         throw new NotSupportedException('like conditions are not supported by Elasticsearch.');
     }
 
-    private function buildMatchCondition($operator, $operands)
+    /**
+     * @param array<mixed> $operands
+     * @return array<mixed>
+     */
+    private function buildMatchCondition(string $operator, array $operands): array
     {
         return [
             $operator => [ $operands[0] => $operands[1] ]

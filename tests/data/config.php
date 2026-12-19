@@ -1,6 +1,14 @@
 <?php
 
 /**
+ * @link https://www.yiiframework.com/
+ * @copyright Copyright (c) 2008 Yii Software LLC
+ * @license https://www.yiiframework.com/license/
+ */
+
+declare(strict_types=1);
+
+/**
  * This is the configuration file for the Yii2 Elasticsearch unit tests.
  * You can override configuration values by creating a `config.local.php` file
  * and manipulate the `$config` variable.
@@ -26,7 +34,7 @@ $config = [
     ],
 ];
 
-$esVersion = getenv('ES_VERSION');
+$esVersion = getenv('ES_VERSION') ?: '';
 if (preg_match('/^\d+/', $esVersion, $matches)) {
     $config['elasticsearch']['dslVersion'] = $matches[0];
 }

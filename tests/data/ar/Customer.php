@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * @link https://www.yiiframework.com/
+ * @copyright Copyright (c) 2008 Yii Software LLC
+ * @license https://www.yiiframework.com/license/
+ */
+
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch\data\ar;
 
 use yii\elasticsearch\Command;
@@ -9,10 +17,10 @@ use yiiunit\extensions\elasticsearch\ActiveRecordTest;
  * Class Customer
  *
  * @property integer $id
- * @property string $name
- * @property string $email
- * @property string $address
- * @property integer $status
+ * @property string|null $name
+ * @property string|null $email
+ * @property string|null $address
+ * @property integer|null $status
  * @property bool $is_active
  * @property-read Order[] $orders
  * @property-read Order[] $expensiveOrders
@@ -20,32 +28,39 @@ use yiiunit\extensions\elasticsearch\ActiveRecordTest;
  */
 class Customer extends ActiveRecord
 {
-    public const STATUS_ACTIVE = 1;
-    public const STATUS_INACTIVE = 2;
+    public const int STATUS_ACTIVE = 1;
+    public const int STATUS_INACTIVE = 2;
 
+    #[\Override]
     public function attributes()
     {
         return ['name', 'email', 'address', 'status', 'is_active'];
     }
 
-    public function getOrders()
+    public function getOrders(): \yii\db\ActiveQueryInterface
     {
         return $this->hasMany(Order::class, ['customer_id' => '_id'])->orderBy('created_at');
     }
 
-    public function getExpensiveOrders()
+    public function getExpensiveOrders(): \yii\db\ActiveQueryInterface
     {
         return $this->hasMany(Order::class, ['customer_id' => '_id'])
             ->where([ 'gte', 'total', 50 ])
             ->orderBy('_id');
     }
 
-    public function getOrdersWithItems()
+    public function getOrdersWithItems(): \yii\db\ActiveQueryInterface
     {
-        return $this->hasMany(Order::class, ['customer_id' => '_id'])->with('orderItems');
+        /** @var \yii\elasticsearch\ActiveQuery $query */
+        $query = $this->hasMany(Order::class, ['customer_id' => '_id']);
+        return $query->with('orderItems');
     }
 
-    public function afterSave($insert, $changedAttributes)
+    /**
+     * @param array<mixed> $changedAttributes
+     */
+    #[\Override]
+    public function afterSave($insert, $changedAttributes): void
     {
         ActiveRecordTest::$afterSaveInsert = $insert;
         ActiveRecordTest::$afterSaveNewRecord = $this->isNewRecord;
@@ -55,9 +70,8 @@ class Customer extends ActiveRecord
     /**
      * sets up the index for this record
      * @param Command $command
-     * @param boolean $statusIsBoolean
      */
-    public static function setUpMapping($command)
+    public static function setUpMapping($command): void
     {
         $command->setMapping(static::index(), static::type(), [
             'properties' => [
@@ -74,6 +88,7 @@ class Customer extends ActiveRecord
      * @inheritdoc
      * @return CustomerQuery
      */
+    #[\Override]
     public static function find()
     {
         return new CustomerQuery(get_called_class());

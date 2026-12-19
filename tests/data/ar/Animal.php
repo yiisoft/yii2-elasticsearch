@@ -6,17 +6,19 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch\data\ar;
 
 /**
- * Class Animal
+ * @property string $species
  *
  * @author Jose Lorente <jose.lorente.martin@gmail.com>
  * @since 2.0
  */
 class Animal extends ActiveRecord
 {
-    public $does;
+    public mixed $does = null;
 
     public static function index()
     {
@@ -28,6 +30,7 @@ class Animal extends ActiveRecord
         return 'animal';
     }
 
+    #[\Override]
     public function attributes()
     {
         return ['species'];
@@ -35,9 +38,9 @@ class Animal extends ActiveRecord
 
     /**
      * sets up the index for this record
-     * @param Command $command
+     * @param \yii\elasticsearch\Command $command
      */
-    public static function setUpMapping($command)
+    public static function setUpMapping($command): void
     {
         $command->setMapping(static::index(), static::type(), [
             'properties' => [
@@ -46,22 +49,24 @@ class Animal extends ActiveRecord
         ]);
     }
 
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
         $this->species = get_called_class();
     }
 
-    public function getDoes()
+    public function getDoes(): mixed
     {
         return $this->does;
     }
 
     /**
      *
-     * @param type $row
-     * @return \yiiunit\data\ar\elasticsearch\Animal
+     * @param array{_source: array{species: class-string<Animal>}} $row
+     * @return Animal
      */
+    #[\Override]
     public static function instantiate($row)
     {
         $class = $row['_source']['species'];
