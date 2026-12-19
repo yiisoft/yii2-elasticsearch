@@ -18,6 +18,7 @@ use yii\debug\Module;
 use yii\elasticsearch\DebugAction;
 use yii\elasticsearch\DebugPanel;
 use yii\log\Logger;
+use yii\web\Application;
 use yii\web\HttpException;
 use yii\web\Response;
 use yiiunit\extensions\elasticsearch\helpers\RecordingConnection;
@@ -34,8 +35,10 @@ final class DebugPanelTest extends TestCase
         $this->mockWebApplication(['components' => ['assetManager' => ['bundles' => false]]]);
         $this->db = new RecordingConnection(['autodetectCluster' => false]);
         $this->db->open();
-        Yii::$app->set('elasticsearch', $this->db);
-        $module = new Module('debug', Yii::$app);
+        $app = Yii::$app;
+        self::assertInstanceOf(Application::class, $app);
+        $app->set('elasticsearch', $this->db);
+        $module = new Module('debug', $app);
         $module->logTarget = new LogTarget($module);
         $this->controller = new class('default', $module) extends DefaultController {
             public function loadData($tag, $maxRetry = 0): void
@@ -43,7 +46,7 @@ final class DebugPanelTest extends TestCase
                 $this->summary = ['tag' => $tag];
             }
         };
-        Yii::$app->controller = $this->controller;
+        $app->controller = $this->controller;
         $this->panel = new DebugPanel(['module' => $module, 'tag' => 'abc', 'id' => 'es']);
     }
 
@@ -51,6 +54,7 @@ final class DebugPanelTest extends TestCase
     {
         $category = 'yii\elasticsearch\Connection::httpRequest';
         $target = $this->controller->module->logTarget;
+        self::assertInstanceOf(LogTarget::class, $target);
         $target->messages = [
             ['GET index', Logger::LEVEL_PROFILE_BEGIN, $category, 1, []],
             ['POST index#{}', Logger::LEVEL_PROFILE_BEGIN, $category, 1.1, [['file' => 'test.php', 'line' => 3]]],
@@ -97,7 +101,9 @@ final class DebugPanelTest extends TestCase
         self::assertSame(['tag' => 'abc'], $this->controller->summary);
         self::assertSame([[$method, 'path?pretty=true', $body, $method !== 'HEAD']], $this->db->requests);
         self::assertStringContainsString($expected, $result['result']);
-        self::assertSame(Response::FORMAT_JSON, Yii::$app->response->format);
+        $app = Yii::$app;
+        self::assertInstanceOf(Application::class, $app);
+        self::assertSame(Response::FORMAT_JSON, $app->response->format);
     }
 
     public function testInvalidLog(): void

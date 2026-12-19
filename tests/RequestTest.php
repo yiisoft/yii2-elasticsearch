@@ -36,18 +36,18 @@ final class RequestTest extends TestCase
         $command->search();
         $command->insert('i', 't', [], 1);
         $command->insert('i', 't', []);
-        $command->get('i', 't', 1);
-        $command->mget('i', 't', [1]);
-        $command->getSource('i', 't', 1);
-        $command->exists('i', 't', 1);
+        $command->get('i', 't', '1');
+        $command->mget('i', 't', ['1']);
+        $command->getSource('i', 't', '1');
+        $command->exists('i', 't', '1');
         $command->typeExists('i', 't');
-        $command->delete('i', 't', 1);
-        $command->update('i', 't', 1, ['x' => 2], ['detect_noop' => false]);
+        $command->delete('i', 't', '1');
+        $command->update('i', 't', '1', ['x' => 2], ['detect_noop' => false]);
         $command->setMapping('i', 't', []);
         $command->getMapping('i', 't');
         $this->db->dslVersion = 8;
-        $command->getSource('i', 't', 1);
-        $command->exists('i', 't', 1);
+        $command->getSource('i', 't', '1');
+        $command->exists('i', 't', '1');
         $command->typeExists('i', 't');
         self::assertSame([
             'i/t/_search', 'i/t/1', 'i/t', 'i/t/1', 'i/t/_mget', 'i/t/1', 'i/t/1',
@@ -102,14 +102,14 @@ final class RequestTest extends TestCase
         $bulk->actions = "{}\n";
         $bulk->execute();
         $bulk->type = 't';
-        $bulk->addDeleteAction(2, 'other', 'item');
+        $bulk->addDeleteAction('2', 'other', 'item');
         $bulk->execute();
         self::assertSame(['_bulk', 'i/_bulk', 'i/t/_bulk'], array_column($this->db->requests, 1));
         self::assertSame(
-            ['{}', "{}\n", '{"delete":{"_id":2,"_index":"other","_type":"item"}}' . "\n"],
+            ['{}', "{}\n", '{"delete":{"_id":"2","_index":"other","_type":"item"}}' . "\n"],
             array_column($this->db->requests, 2)
         );
-        $bulk->index = null;
+        $bulk = $this->db->createBulkCommand(['type' => 't']);
         $this->expectException(InvalidCallException::class);
         $bulk->execute();
     }

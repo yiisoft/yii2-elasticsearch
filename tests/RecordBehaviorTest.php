@@ -68,7 +68,9 @@ final class RecordBehaviorTest extends TestCase
         ];
         $query = new ActiveQuery(Order::class, ['primaryModel' => $order, 'link' => ['customer_id' => '_id']]);
         $query->via('customer')->createCommand();
-        self::assertSame('42', $order->customer->getPrimaryKey());
+        $customer = $order->customer;
+        self::assertNotNull($customer);
+        self::assertSame('42', $customer->getPrimaryKey());
         $result = Customer::find()->with('orders')->search();
         self::assertSame([], $result['hits']['hits'][0]->getRelatedRecords()['orders']);
     }
@@ -150,7 +152,9 @@ final class RecordBehaviorTest extends TestCase
                     self::assertSame(500, $status);
                     self::assertSame($failure, $e);
                 }
-                self::assertStringEndsWith('?version=5', $this->db->requests[array_key_last($this->db->requests)][1]);
+                $request = array_pop($this->db->requests);
+                self::assertNotNull($request);
+                self::assertStringEndsWith('?version=5', $request[1]);
             }
         }
     }

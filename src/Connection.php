@@ -463,8 +463,9 @@ class Connection extends Component
             $options[$key] = $value;
         }
 
-        if (!empty($this->auth) || isset($this->nodes[$this->activeNode]['auth']) && $this->nodes[$this->activeNode]['auth'] !== false) {
-            $auth = isset($this->nodes[$this->activeNode]['auth']) ? $this->nodes[$this->activeNode]['auth'] : $this->auth;
+        $nodeAuth = $this->activeNode === null ? null : ($this->nodes[$this->activeNode]['auth'] ?? null);
+        if (!empty($this->auth) || ($nodeAuth !== null && $nodeAuth !== false)) {
+            $auth = $nodeAuth ?? $this->auth;
             if (empty($auth['username'])) {
                 throw new InvalidConfigException('Username is required to use authentication');
             }

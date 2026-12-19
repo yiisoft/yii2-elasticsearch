@@ -27,18 +27,20 @@ final class QueryOptionsTest extends TestCase
     {
         parent::setUp();
         $this->db = new RecordingConnection(['autodetectCluster' => false]);
-        \Yii::$app->set('elasticsearch', $this->db);
+        $app = \Yii::$app;
+        self::assertNotNull($app);
+        $app->set('elasticsearch', $this->db);
     }
 
     public function testOptions(): void
     {
         $query = (new Query())->stats(['group'])->highlight(['fields' => ['title' => []]])
             ->addAgg('price', 'max', ['field' => 'price'])->addCollapse(['field' => 'brand'])
-            ->fields('a')->scriptFields('b')->runtimeMappings('c')->timeout('3s')
+            ->fields('a')->scriptFields('b')->runtimeMappings('c')->timeout(3000)
             ->options(['size' => 1])->addOptions(['size' => 2])->orWhere(['a' => 1]);
         $query->search_after = [42];
         $command = $query->createCommand();
-        self::assertSame(['size' => 2, 'timeout' => '3s'], $command->options);
+        self::assertSame(['size' => 2, 'timeout' => 3000], $command->options);
         self::assertSame(['a' => 1], $query->where);
         self::assertSame(['group'], $command->queryParts['stats']);
         self::assertSame(['fields' => ['title' => []]], $command->queryParts['highlight']);
@@ -132,10 +134,15 @@ final class QueryOptionsTest extends TestCase
         );
         self::assertSame(['range' => ['_uid' => ['gte' => 2]]], $builder->buildCondition(['>=', '_id', 2]));
         self::assertNull($builder->buildCondition(['or', []]));
-        self::assertArrayHasKey('must_not', $builder->buildCondition(['not between', 'a', 1, 2])['bool']);
-        self::assertSame(['exists' => ['field' => 'a']], $builder->buildCondition(['in', 'a', [null]])['bool']['must_not']);
+        $range = $builder->buildCondition(['not between', 'a', 1, 2]);
+        self::assertNotNull($range);
+        self::assertArrayHasKey('must_not', $range['bool']);
+        $missing = $builder->buildCondition(['in', 'a', [null]]);
+        self::assertNotNull($missing);
+        self::assertSame(['exists' => ['field' => 'a']], $missing['bool']['must_not']);
         foreach (['_id', 'a'] as $column) {
             $filter = $builder->buildCondition(['in', $column, [[$column => 1], null]]);
+            self::assertNotNull($filter);
             self::assertCount(2, $filter['bool']['should']);
         }
     }

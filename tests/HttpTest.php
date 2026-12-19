@@ -86,6 +86,7 @@ final class HttpTest extends TestCase
             self::fail('Invalid port accepted');
         } catch (Exception $e) {
             self::assertSame('Elasticsearch Database Exception', $e->getName());
+            self::assertIsArray($e->errorInfo);
             self::assertSame('GET', $e->errorInfo['requestMethod']);
             self::assertSame('http://127.0.0.1:65536/', $e->errorInfo['requestUrl']);
         }
@@ -105,6 +106,7 @@ final class HttpTest extends TestCase
                 self::fail('Invalid response accepted');
             } catch (Exception $e) {
                 self::assertStringStartsWith($message, $e->getMessage());
+                self::assertIsArray($e->errorInfo);
                 self::assertSame($status, $e->errorInfo['responseCode']);
                 self::assertSame($expected, $e->errorInfo['responseBody']);
             }

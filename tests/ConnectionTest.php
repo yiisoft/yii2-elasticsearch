@@ -31,7 +31,6 @@ class ConnectionTest extends TestCase
     public function testCreateUrl(): void
     {
         $reflectedMethod = new \ReflectionMethod($this->connection, 'createUrl');
-        $reflectedMethod->setAccessible(true);
 
         $protocol = $this->connection->nodes[$this->connection->activeNode]['protocol'];
         $httpAddress = $this->connection->nodes[$this->connection->activeNode]['http_address'];

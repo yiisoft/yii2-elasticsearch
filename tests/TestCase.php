@@ -121,23 +121,10 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * Invokes a inaccessible method.
-     * @param $object
-     * @param $method
      * @param array<mixed> $args
-     * @param bool $revoke whether to make method inaccessible after execution
-     * @return mixed
      */
-    protected function invokeMethod(object $object, string $method, $args = [], $revoke = true)
+    protected function invokeMethod(object $object, string $method, array $args = []): mixed
     {
-        $reflection = new \ReflectionObject($object);
-        $method = $reflection->getMethod($method);
-        $method->setAccessible(true);
-        $result = $method->invokeArgs($object, $args);
-        if ($revoke) {
-            $method->setAccessible(false);
-        }
-
-        return $result;
+        return (new \ReflectionMethod($object, $method))->invokeArgs($object, $args);
     }
 }
