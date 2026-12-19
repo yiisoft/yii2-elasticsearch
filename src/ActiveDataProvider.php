@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
 use yii\base\InvalidCallException;
@@ -20,9 +22,9 @@ use yii\db\ActiveQueryInterface;
  * count will be fetched after pagination limit applying, which eliminates ability to verify if requested page number
  * actually exist. Data provider disables [[yii\data\Pagination::$validatePage]] automatically because of this.
  *
- * @property-read array $aggregations All aggregations results.
- * @property array $queryResults Full query results.
- * @property-read array $suggestions All suggestions results.
+ * @property-read array<mixed> $aggregations All aggregations results.
+ * @property array<mixed> $queryResults Full query results.
+ * @property-read array<mixed> $suggestions All suggestions results.
  *
  * @author Paul Klimov <klimov.paul@gmail.com>
  * @since 2.0.5
@@ -30,43 +32,44 @@ use yii\db\ActiveQueryInterface;
 class ActiveDataProvider extends \yii\data\ActiveDataProvider
 {
     /**
-     * @var array the full query results.
+     * @var array<mixed>|null the full query results.
      */
-    private $_queryResults;
+    private ?array $_queryResults = null;
 
 
     /**
-     * @param array $results full query results
+     * @param array<mixed> $results full query results
      */
-    public function setQueryResults($results)
+    public function setQueryResults($results): void
     {
         $this->_queryResults = $results;
     }
 
     /**
-     * @return array full query results
+     * @return array<mixed> full query results
      */
     public function getQueryResults()
     {
         if (!is_array($this->_queryResults)) {
             $this->prepare();
         }
-        return $this->_queryResults;
+        return $this->_queryResults ?? [];
     }
 
     /**
      * @inheritdoc
      */
+    #[\Override]
     public function prepare($forcePrepare = false): void
     {
         if ($forcePrepare) {
-            $this->setTotalCount(null);
+            $this->refresh();
         }
         parent::prepare($forcePrepare);
     }
 
     /**
-     * @return array all aggregations results
+     * @return array<mixed> all aggregations results
      */
     public function getAggregations()
     {
@@ -77,7 +80,7 @@ class ActiveDataProvider extends \yii\data\ActiveDataProvider
     /**
      * Returns results of the specified aggregation.
      * @param string $name aggregation name.
-     * @return array aggregation results.
+     * @return array<mixed> aggregation results.
      * @throws InvalidCallException if query results do not contain the requested aggregation.
      */
     public function getAggregation($name)
@@ -90,7 +93,7 @@ class ActiveDataProvider extends \yii\data\ActiveDataProvider
     }
 
     /**
-     * @return array all suggestions results
+     * @return array<mixed> all suggestions results
      */
     public function getSuggestions()
     {
@@ -101,7 +104,7 @@ class ActiveDataProvider extends \yii\data\ActiveDataProvider
     /**
      * Returns results of the specified suggestion.
      * @param string $name suggestion name.
-     * @return array suggestion results.
+     * @return array<mixed> suggestion results.
      * @throws InvalidCallException if query results do not contain the requested suggestion.
      */
     public function getSuggestion($name)
@@ -115,7 +118,9 @@ class ActiveDataProvider extends \yii\data\ActiveDataProvider
 
     /**
      * {@inheritdoc}
+     * @return array<mixed>
      */
+    #[\Override]
     protected function prepareModels()
     {
         if (!$this->query instanceof Query) {
@@ -128,24 +133,24 @@ class ActiveDataProvider extends \yii\data\ActiveDataProvider
             $pagination->validatePage = false;
             $query->limit($pagination->getLimit())->offset($pagination->getOffset());
         }
-        if (($sort = $this->getSort()) !== false) {
+        if (($sort = $this->getSort()) instanceof \yii\data\Sort) {
             $query->addOrderBy($sort->getOrders());
         }
 
-        if (is_array(($results = $query->search($this->db)))) {
-            $this->setQueryResults($results);
-            if ($pagination !== false) {
-                $pagination->totalCount = $this->getTotalCount();
-            }
-            return $results['hits']['hits'];
+        /** @var Connection|null $db */
+        $db = $this->db;
+        $results = $query->search($db);
+        $this->setQueryResults($results);
+        if ($pagination !== false) {
+            $pagination->totalCount = $this->getTotalCount();
         }
-        $this->setQueryResults([]);
-        return [];
+        return $results['hits']['hits'];
     }
 
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     protected function prepareTotalCount()
     {
         if (!$this->query instanceof Query) {
@@ -161,7 +166,10 @@ class ActiveDataProvider extends \yii\data\ActiveDataProvider
 
     /**
      * {@inheritdoc}
+     * @param array<mixed> $models
+     * @return array<mixed>
      */
+    #[\Override]
     protected function prepareKeys($models)
     {
         $keys = [];
@@ -176,8 +184,6 @@ class ActiveDataProvider extends \yii\data\ActiveDataProvider
 
             return $keys;
         } elseif ($this->query instanceof ActiveQueryInterface) {
-            /* @var $class \yii\elasticsearch\ActiveRecord */
-            $class = $this->query->modelClass;
             foreach ($models as $model) {
                 $keys[] = $model->primaryKey;
             }
@@ -190,7 +196,8 @@ class ActiveDataProvider extends \yii\data\ActiveDataProvider
     /**
      * {@inheritdoc}
      */
-    public function refresh()
+    #[\Override]
+    public function refresh(): void
     {
         parent::refresh();
         $this->_queryResults = null;

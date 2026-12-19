@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 /**
  * @author Eugene Terentev <eugene@terentev.net>
  */
@@ -19,9 +21,9 @@ use yii\log\Logger;
 
 class ElasticsearchTargetTest extends TestCase
 {
-    public $logger;
-    public $index = 'yiilogtest';
-    public $type = 'log';
+    private Logger $logger;
+    public string $index = 'yiilogtest';
+    public string $type = 'log';
 
     public function testExport(): void
     {
@@ -34,6 +36,7 @@ class ElasticsearchTargetTest extends TestCase
         $query = new Query();
         $query->from($this->index, $this->type);
         $message = $query->one($this->getConnection());
+        $this->assertIsArray($message);
         $this->assertArrayHasKey('_source', $message);
 
         $source = $message['_source'];
@@ -43,6 +46,7 @@ class ElasticsearchTargetTest extends TestCase
         $this->assertArrayHasKey('category', $source);
     }
 
+    #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -68,6 +72,7 @@ class ElasticsearchTargetTest extends TestCase
         ]);
     }
 
+    #[\Override]
     protected function tearDown(): void
     {
         $command = $this->getConnection()->createCommand();

@@ -6,13 +6,14 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\elasticsearch\Connection;
 
-/**
- * @group elasticsearch
- */
+#[Group('elasticsearch')]
 class ConnectionTest extends TestCase
 {
     /**
@@ -20,6 +21,7 @@ class ConnectionTest extends TestCase
      */
     private $connection;
 
+    #[\Override]
     protected function setUp(): void
     {
         parent::setUp();

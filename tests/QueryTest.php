@@ -6,15 +6,17 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\elasticsearch\Query;
 
-/**
- * @group elasticsearch
- */
+#[Group('elasticsearch')]
 class QueryTest extends TestCase
 {
+    #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -63,6 +65,7 @@ class QueryTest extends TestCase
         $this->assertEquals(['name', 'status'], $query->storedFields);
 
         $result = $query->one($this->getConnection());
+        $this->assertIsArray($result);
         $this->assertEquals(2, count($result['fields']));
         $this->assertArrayHasKey('status', $result['fields']);
         $this->assertArrayHasKey('name', $result['fields']);
@@ -72,6 +75,7 @@ class QueryTest extends TestCase
         $this->assertEquals([], $query->storedFields);
 
         $result = $query->one($this->getConnection());
+        $this->assertIsArray($result);
         $this->assertArrayNotHasKey('fields', $result);
         $this->assertArrayHasKey('_id', $result);
 
@@ -79,6 +83,7 @@ class QueryTest extends TestCase
         $this->assertNull($query->storedFields);
 
         $result = $query->one($this->getConnection());
+        $this->assertIsArray($result);
         $this->assertEquals(3, count($result['_source']));
         $this->assertArrayHasKey('status', $result['_source']);
         $this->assertArrayHasKey('email', $result['_source']);
@@ -92,6 +97,7 @@ class QueryTest extends TestCase
         $query->from('query-test', 'user');
 
         $result = $query->one($this->getConnection());
+        $this->assertIsArray($result);
         $this->assertEquals(3, count($result['_source']));
         $this->assertArrayHasKey('status', $result['_source']);
         $this->assertArrayHasKey('email', $result['_source']);
@@ -99,6 +105,7 @@ class QueryTest extends TestCase
         $this->assertArrayHasKey('_id', $result);
 
         $result = $query->where(['name' => 'user1'])->one($this->getConnection());
+        $this->assertIsArray($result);
         $this->assertEquals(3, count($result['_source']));
         $this->assertArrayHasKey('status', $result['_source']);
         $this->assertArrayHasKey('email', $result['_source']);
@@ -189,22 +196,22 @@ class QueryTest extends TestCase
     public function testAndWhere(): void
     {
         $query = new Query();
-        $query->where(1)
-            ->andWhere(2)
-            ->andWhere(3);
+        $query->where(['id' => 1])
+            ->andWhere(['id' => 2])
+            ->andWhere(['id' => 3]);
 
-        $expected = [ 'and', 1, 2, 3 ];
+        $expected = [ 'and', ['id' => 1], ['id' => 2], ['id' => 3] ];
         $this->assertEquals($expected, $query->where);
     }
 
     public function testOrWhere(): void
     {
         $query = new Query();
-        $query->where(1)
-            ->orWhere(2)
-            ->orWhere(3);
+        $query->where(['id' => 1])
+            ->orWhere(['id' => 2])
+            ->orWhere(['id' => 3]);
 
-        $expected = [ 'or', 1, 2, 3 ];
+        $expected = [ 'or', ['id' => 1], ['id' => 2], ['id' => 3] ];
         $this->assertEquals($expected, $query->where);
     }
 
@@ -387,9 +394,9 @@ class QueryTest extends TestCase
     }
 
     /**
-     * @group postfilter
      * @since 2.0.5
      */
+    #[Group('postfilter')]
     public function testPostFilter(): void
     {
         $postFilter = [
@@ -405,9 +412,9 @@ class QueryTest extends TestCase
     }
 
     /**
-     * @group explain
      * @since 2.0.5
      */
+    #[Group('explain')]
     public function testExplain(): void
     {
         $query = new Query();
@@ -419,9 +426,9 @@ class QueryTest extends TestCase
     }
 
     /**
-     * @group explain
      * @since 2.0.5
      */
+    #[Group('explain')]
     public function testNoExplain(): void
     {
         $query = new Query();

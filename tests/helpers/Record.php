@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 /**
  * @author Aleksandar Panic
  */
@@ -16,7 +18,10 @@ use yii\elasticsearch\ActiveRecord;
 
 class Record
 {
-    public static function insert($modelClass, $data)
+    /**
+     * @param array<mixed> $data
+     */
+    public static function insert(string $modelClass, array $data): ActiveRecord
     {
         /** @var ActiveRecord $model */
         $model = new $modelClass($data);
@@ -25,7 +30,11 @@ class Record
         return $model;
     }
 
-    public static function insertMany($modelClass, $rows)
+    /**
+     * @param array<array<mixed>> $rows
+     * @return list<ActiveRecord>
+     */
+    public static function insertMany(string $modelClass, array $rows): array
     {
         $results = [];
 
@@ -36,7 +45,7 @@ class Record
         return $results;
     }
 
-    public static function initIndex($class, $db)
+    public static function initIndex(string $class, \yii\elasticsearch\Connection $db): void
     {
         $index = $class::index();
 
@@ -48,7 +57,7 @@ class Record
         $class::setUpMapping($db->createCommand());
     }
 
-    public static function refreshIndex($class, $db)
+    public static function refreshIndex(string $class, \yii\elasticsearch\Connection $db): void
     {
         $db->createCommand()->refreshIndex($class::index());
     }

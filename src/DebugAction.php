@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
 use yii\base\Action;
@@ -37,12 +39,17 @@ class DebugAction extends Action
     public $controller;
 
 
-    public function run($logId, $tag)
+    /**
+     * @return array<mixed>
+     */
+    public function run(int|string $logId, string $tag): array
     {
+        /** @var \yii\web\Application $app */
+        $app = Yii::$app;
         $this->controller->loadData($tag);
 
         $timings = $this->panel->calculateTimings();
-        ArrayHelper::multisort($timings, 3, SORT_DESC);
+        ArrayHelper::multisort($timings, [3], SORT_DESC);
         if (!isset($timings[$logId])) {
             throw new HttpException(404, 'Log message not found.');
         }
@@ -54,13 +61,17 @@ class DebugAction extends Action
             $url = $message;
             $body = null;
         }
-        $method = mb_substr($url, 0, $pos = mb_strpos($url, ' '));
+        $pos = mb_strpos($url, ' ');
+        if ($pos === false) {
+            throw new HttpException(400, 'Invalid request log.');
+        }
+        $method = mb_substr($url, 0, $pos);
         $url = mb_substr($url, $pos + 1);
 
         $options = ['pretty' => 'true'];
 
-        /* @var $db Connection */
-        $db = \Yii::$app->get($this->db);
+        /** @var Connection $db */
+        $db = $app->get($this->db);
         $time = microtime(true);
         switch ($method) {
             case 'GET':
@@ -89,7 +100,7 @@ class DebugAction extends Action
             $result = '<span class="label label-danger">no success</span>';
         }
 
-        Yii::$app->response->format = Response::FORMAT_JSON;
+        $app->response->format = Response::FORMAT_JSON;
 
         return [
             'time' => sprintf('%.1f ms', $time * 1000),

@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
 use Yii;
@@ -60,7 +62,7 @@ class Query extends Component implements QueryInterface
     use QueryTrait;
 
     /**
-     * @var array the fields being retrieved from the documents. For example,
+     * @var array<mixed>|null the fields being retrieved from the documents. For example,
      * `['id', 'name']`.  If not set, this option will not be applied to the
      * query and no fields will be returned.  In this case the `_source` field
      * will be returned by default which can be configured using [[source]].
@@ -78,7 +80,7 @@ class Query extends Component implements QueryInterface
      */
     public $storedFields;
     /**
-     * @var array the scripted fields being retrieved from the documents.
+     * @var array<mixed>|null the scripted fields being retrieved from the documents.
      * Example:
      * ```php
      * $query->scriptFields = [
@@ -105,7 +107,7 @@ class Query extends Component implements QueryInterface
      */
     public $scriptFields;
     /**
-     * @var array An array of runtime fields evaluated at query time
+     * @var array<mixed>|null An array of runtime fields evaluated at query time
      * Example:
      * ```php
      * $query->$runtimeMappings = [
@@ -129,7 +131,7 @@ class Query extends Component implements QueryInterface
      */
     public $runtimeMappings;
     /**
-     * @var array Use the fields parameter to retrieve the values of runtime fields. Runtime fields won’t display in
+     * @var array<mixed>|null Use the fields parameter to retrieve the values of runtime fields. Runtime fields won’t display in
      * _source, but the fields API works for all fields, even those that were not sent as part of the original _source.
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/runtime-retrieving-fields.html
      * @see fields()
@@ -137,7 +139,7 @@ class Query extends Component implements QueryInterface
      */
     public $fields;
     /**
-     * @var array this option controls how the `_source` field is returned from
+     * @var array<mixed>|bool|null this option controls how the `_source` field is returned from
      * the documents. For example, `['id', 'name']` means that only the `id`
      * and `name` field should be returned from `_source`.  If not set, it
      * means retrieving the full `_source` field unless [[fields]] are
@@ -150,14 +152,14 @@ class Query extends Component implements QueryInterface
      */
     public $source;
     /**
-     * @var string|array The index to retrieve data from. This can be a string
+     * @var string|array<mixed> The index to retrieve data from. This can be a string
      * representing a single index or a an array of multiple indexes. If this
      * is not set, indexes are being queried.
      * @see from()
      */
     public $index;
     /**
-     * @var string|array The type to retrieve data from. This can be a string
+     * @var string|array<mixed>|null The type to retrieve data from. This can be a string
      * representing a single type or a an array of multiple types. If this is
      * not set, all types are being queried.
      * @see from()
@@ -172,73 +174,73 @@ class Query extends Component implements QueryInterface
      */
     public $timeout;
     /**
-     * @var array|string The query part of this search query. This is an array
+     * @var array<mixed>|string The query part of this search query. This is an array
      * or json string that follows the format of the elasticsearch
      * [Query DSL](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl.html).
      */
     public $query;
     /**
-     * @var array|string The filter part of this search query. This is an array
+     * @var array<mixed>|string The filter part of this search query. This is an array
      * or json string that follows the format of the elasticsearch
      * [Query DSL](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl.html).
      */
     public $filter;
     /**
-     * @var string|array The `post_filter` part of the search query for
+     * @var string|array<mixed> The `post_filter` part of the search query for
      * differentially filter search results and aggregations.
      * @see https://www.elastic.co/guide/en/elasticsearch/guide/current/_post_filter.html
      * @since 2.0.5
      */
     public $postFilter;
     /**
-     * @var array The highlight part of this search query. This is an array that allows to highlight search results
+     * @var array<mixed> The highlight part of this search query. This is an array that allows to highlight search results
      * on one or more fields.
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-request-highlighting.html
      */
     public $highlight;
     /**
-     * @var array List of aggregations to add to this query.
+     * @var array<mixed> List of aggregations to add to this query.
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-aggregations.html
      */
     public $aggregations = [];
     /**
-     * @var array the 'stats' part of the query. An array of groups to maintain
+     * @var array<mixed> the 'stats' part of the query. An array of groups to maintain
      * a statistics aggregation for.
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search.html#stats-groups
      */
     public $stats = [];
     /**
-     * @var array list of suggesters to add to this query.
+     * @var array<mixed> list of suggesters to add to this query.
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html
      */
     public $suggest = [];
     /**
-     * @var array list of collapse to add to this query.
+     * @var array<mixed> list of collapse to add to this query.
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html
      * @since 2.1.0
      */
     public $collapse = [];
     /**
-     * @var float Exclude documents which have a _score less than the minimum
+     * @var float|null Exclude documents which have a _score less than the minimum
      * specified in min_score
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-request-min-score.html
      * @since 2.0.4
      */
     public $minScore;
     /**
-     * @var array list of options that will passed to commands created by this query.
+     * @var array<mixed> list of options that will passed to commands created by this query.
      * @see Command::$options
      * @since 2.0.4
      */
     public $options = [];
     /**
-     * @var bool Enables explanation for each hit on how its score was computed.
+     * @var bool|null Enables explanation for each hit on how its score was computed.
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-request-explain.html
      * @since 2.0.5
      */
     public $explain;
     /**
-     * @var array Allows pagination of large datasets.
+     * @var array<mixed> Allows pagination of large datasets.
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/paginate-search-results.html#search-after
      * @since 2.1.5
      */
@@ -248,7 +250,7 @@ class Query extends Component implements QueryInterface
     /**
      * @inheritdoc
      */
-    public function init()
+    public function init(): void
     {
         parent::init();
         // setting the default limit according to Elasticsearch defaults
@@ -260,7 +262,7 @@ class Query extends Component implements QueryInterface
 
     /**
      * Creates a DB command that can be used to execute this query.
-     * @param Connection $db the database connection used to execute the query.
+     * @param Connection|null $db the database connection used to execute the query.
      * If this parameter is not given, the `elasticsearch` application
      * component will be used.
      * @return Command the created DB command instance.
@@ -268,7 +270,7 @@ class Query extends Component implements QueryInterface
     public function createCommand($db = null)
     {
         if ($db === null) {
-            $db = Yii::$app->get('elasticsearch');
+            $db = ActiveRecord::getDb();
         }
         $commandConfig = $db->getQueryBuilder()->build($this);
         return $db->createCommand($commandConfig);
@@ -276,9 +278,9 @@ class Query extends Component implements QueryInterface
 
     /**
      * Executes the query and returns all results as an array.
-     * @param Connection $db the database connection used to execute the query.
+     * @param Connection|null $db the database connection used to execute the query.
      * If this parameter is not given, the `elasticsearch` application component will be used.
-     * @return array the query results. If the query results in nothing, an empty array will be returned.
+     * @return array<mixed> the query results. If the query results in nothing, an empty array will be returned.
      */
     public function all($db = null)
     {
@@ -300,8 +302,8 @@ class Query extends Component implements QueryInterface
      * Converts the raw query results into the format as specified by this
      * query. This method is internally used to convert the data fetched from
      * database into the format as required by this query.
-     * @param array $rows the raw query result from database
-     * @return array the converted query result
+     * @param array<mixed> $rows the raw query result from database
+     * @return array<mixed> the converted query result
      * @since 2.0.4
      */
     public function populate($rows)
@@ -326,10 +328,10 @@ class Query extends Component implements QueryInterface
 
     /**
      * Executes the query and returns a single row of result.
-     * @param Connection $db the database connection used to execute the query.
+     * @param Connection|null $db the database connection used to execute the query.
      * If this parameter is not given, the `elasticsearch` application
      * component will be used.
-     * @return array|bool the first row (in terms of an array) of the query
+     * @return array<mixed>|false the first row (in terms of an array) of the query
      * result. False is returned if the query results in nothing.
      */
     public function one($db = null)
@@ -352,15 +354,15 @@ class Query extends Component implements QueryInterface
     /**
      * Executes the query and returns the complete search result including e.g.
      * hits, aggregations, suggesters, totalCount.
-     * @param Connection $db the database connection used to execute the query.
+     * @param Connection|null $db the database connection used to execute the query.
      * If this parameter is not given, the `elasticsearch` application
      * component will be used.
-     * @param array $options The options given with this query. Possible
+     * @param array<mixed> $options The options given with this query. Possible
      * options are:
      *
      *  - [routing](https://www.elastic.co/guide/en/elasticsearch/reference/current/search.html#search-routing)
      *
-     * @return array the query results.
+     * @return array<mixed> the query results.
      */
     public function search($db = null, $options = [])
     {
@@ -397,11 +399,11 @@ class Query extends Component implements QueryInterface
      *
      * Everything except query and filter will be ignored.
      *
-     * @param Connection $db the database connection used to execute the query.
+     * @param Connection|null $db the database connection used to execute the query.
      * If this parameter is not given, the `elasticsearch` application
      * component will be used.
-     * @param array $options The options given with this query.
-     * @return array the query results.
+     * @param array<mixed> $options The options given with this query.
+     * @return array<mixed> the query results.
      */
     public function delete($db = null, $options = [])
     {
@@ -415,10 +417,10 @@ class Query extends Component implements QueryInterface
      * Returns the query result as a scalar value. The value returned will be
      * the specified field in the first document of the query results.
      * @param string $field name of the attribute to select
-     * @param Connection $db the database connection used to execute the query.
+     * @param Connection|null $db the database connection used to execute the query.
      * If this parameter is not given, the `elasticsearch` application
      * component will be used.
-     * @return string the value of the specified attribute in the first record
+     * @return mixed the value of the specified attribute in the first record
      * of the query result. Null is returned if the query result is empty or
      * the field does not exist.
      */
@@ -443,10 +445,10 @@ class Query extends Component implements QueryInterface
     /**
      * Executes the query and returns the first column of the result.
      * @param string $field the field to query over
-     * @param Connection $db the database connection used to execute the query.
+     * @param Connection|null $db the database connection used to execute the query.
      * If this parameter is not given, the `elasticsearch` application
      * component will be used.
-     * @return array the first column of the query result. An empty array is
+     * @return array<mixed> the first column of the query result. An empty array is
      * returned if the query results in nothing.
      */
     public function column($field, $db = null)
@@ -479,7 +481,7 @@ class Query extends Component implements QueryInterface
     /**
      * Returns the number of records.
      * @param string $q the COUNT expression. This parameter is ignored by this implementation.
-     * @param Connection $db the database connection used to execute the query.
+     * @param Connection|null $db the database connection used to execute the query.
      * If this parameter is not given, the `elasticsearch` application
      * component will be used.
      * @return int number of records
@@ -514,7 +516,7 @@ class Query extends Component implements QueryInterface
     /**
      * Returns a value indicating whether the query result contains any row of
      * data.
-     * @param Connection $db the database connection used to execute the query.
+     * @param Connection|null $db the database connection used to execute the query.
      * If this parameter is not given, the `elasticsearch` application
      * component will be used.
      * @return bool whether the query result contains any row of data.
@@ -526,7 +528,7 @@ class Query extends Component implements QueryInterface
 
     /**
      * Adds a 'stats' part to the query.
-     * @param array $groups an array of groups to maintain a statistics aggregation for.
+     * @param array<mixed> $groups an array of groups to maintain a statistics aggregation for.
      * @return $this the query object itself
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search.html#stats-groups
      */
@@ -538,7 +540,7 @@ class Query extends Component implements QueryInterface
 
     /**
      * Sets a highlight parameters to retrieve from the documents.
-     * @param array $highlight array of parameters to highlight results.
+     * @param array<mixed> $highlight array of parameters to highlight results.
      * @return $this the query object itself
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-request-highlighting.html
      */
@@ -555,7 +557,7 @@ class Query extends Component implements QueryInterface
      * @param string $name the name of the aggregation
      * @param string $type the aggregation type. e.g. `terms`, `range`,
      * `histogram`, ...
-     * @param string|array $options the configuration options for this
+     * @param string|array<mixed> $options the configuration options for this
      * aggregation. Can be an array or a json string.
      * @return $this the query object itself
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-aggregations.html
@@ -574,7 +576,7 @@ class Query extends Component implements QueryInterface
      *
      * @param string $name the name of the aggregation
      * @param string $type the aggregation type. e.g. `terms`, `range`, `histogram`...
-     * @param string|array $options the configuration options for this
+     * @param string|array<mixed> $options the configuration options for this
      * aggregation. Can be an array or a json string.
      * @return $this the query object itself
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-aggregations.html
@@ -587,7 +589,7 @@ class Query extends Component implements QueryInterface
     /**
      * Adds an aggregation to this query. Supports nested aggregations.
      * @param string $name the name of the aggregation
-     * @param string|array $options the configuration options for this
+     * @param string|array<mixed> $options the configuration options for this
      * aggregation. Can be an array or a json string.
      * @return $this the query object itself
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/2.3/search-aggregations.html
@@ -601,7 +603,7 @@ class Query extends Component implements QueryInterface
     /**
      * Adds a suggester to this query.
      * @param string $name the name of the suggester
-     * @param string|array $definition the configuration options for this
+     * @param string|array<mixed> $definition the configuration options for this
      * suggester. Can be an array or a json string.
      * @return $this the query object itself
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-suggesters.html
@@ -614,7 +616,7 @@ class Query extends Component implements QueryInterface
 
     /**
      * Adds a collapse to this query.
-     * @param array $collapse the configuration options for collapse.
+     * @param array<mixed> $collapse the configuration options for collapse.
      * @return $this the query object itself
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/5.3/search-request-collapse.html#search-request-collapse
      * @since 2.1.0
@@ -631,7 +633,7 @@ class Query extends Component implements QueryInterface
 
     /**
      * Sets the query part of this search query.
-     * @param string|array $query
+     * @param string|array<mixed> $query
      * @return $this the query object itself
      */
     public function query($query)
@@ -663,7 +665,7 @@ class Query extends Component implements QueryInterface
      * @param string $scrollWindow how long Elasticsearch should keep the
      * search context alive, in
      * [time units](https://www.elastic.co/guide/en/elasticsearch/reference/current/common-options.html#time-units)
-     * @param Connection $db the database connection. If not set, the
+     * @param Connection|null $db the database connection. If not set, the
      * `elasticsearch` application component will be used.
      * @return BatchQueryResult the batch query result. It implements the
      * [[\Iterator]] interface and can be traversed to retrieve the data in
@@ -696,7 +698,7 @@ class Query extends Component implements QueryInterface
      * @param string $scrollWindow how long Elasticsearch should keep the
      * search context alive, in
      * [time units](https://www.elastic.co/guide/en/elasticsearch/reference/current/common-options.html#time-units)
-     * @param Connection $db the database connection. If not set, the
+     * @param Connection|null $db the database connection. If not set, the
      * `elasticsearch` application component will be used.
      * @return BatchQueryResult the batch query result. It implements the
      * [[\Iterator]] interface and can be traversed to retrieve the data in
@@ -716,10 +718,10 @@ class Query extends Component implements QueryInterface
 
     /**
      * Sets the index and type to retrieve documents from.
-     * @param string|array $index The index to retrieve data from. This can be
+     * @param string|array<mixed> $index The index to retrieve data from. This can be
      * a string representing a single index or a an array of multiple indexes.
      * If this is `null` it means that all indexes are being queried.
-     * @param string|array $type The type to retrieve data from. This can be a
+     * @param string|array<mixed> $type The type to retrieve data from. This can be a
      * string representing a single type or a an array of multiple types. If
      * this is `null` it means that all types are being queried.
      * @return $this the query object itself
@@ -741,7 +743,7 @@ class Query extends Component implements QueryInterface
      * > recommended. Use source filtering instead to select subsets of the
      * > original source document to be returned.
      *
-     * @param array $fields the fields to be selected.
+     * @param array<mixed>|string|null $fields the fields to be selected.
      * @return $this the query object itself
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-request-stored-fields.html
      */
@@ -757,7 +759,7 @@ class Query extends Component implements QueryInterface
 
     /**
      * Sets the script fields to retrieve from the documents.
-     * @param array $fields the fields to be selected.
+     * @param array<mixed>|string|null $fields the fields to be selected.
      * @return $this the query object itself
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-request-script-fields.html
      */
@@ -773,7 +775,7 @@ class Query extends Component implements QueryInterface
 
     /**
      * Sets the runtime mappings for this query
-     * @param $mappings
+     * @param array<mixed>|string|null $mappings
      * @return $this the query object itself
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/runtime.html
      */
@@ -789,7 +791,7 @@ class Query extends Component implements QueryInterface
 
     /**
      * Sets the runtime fields to retrieve from the documents.
-     * @param array $fields the fields to be selected.
+     * @param array<mixed>|string|null $fields the fields to be selected.
      * @return $this the query object itself
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/runtime-retrieving-fields.html
      */
@@ -806,7 +808,7 @@ class Query extends Component implements QueryInterface
     /**
      * Sets the source filtering, specifying how the `_source` field of the
      * document should be returned.
-     * @param array|string|null|false $source the source patterns to be selected.
+     * @param array<mixed>|string|null|false $source the source patterns to be selected.
      * @return $this the query object itself
      * @see https://www.elastic.co/guide/en/elasticsearch/reference/current/search-request-source-filtering.html
      */
@@ -849,7 +851,7 @@ class Query extends Component implements QueryInterface
 
     /**
      * Sets the options to be passed to the command created by this query.
-     * @param array $options the options to be set.
+     * @param mixed $options the options to be set.
      * @return $this the query object itself
      * @throws InvalidArgumentException if $options is not an array
      * @see Command::$options
@@ -867,7 +869,7 @@ class Query extends Component implements QueryInterface
 
     /**
      * Adds more options, overwriting existing options.
-     * @param array $options the options to be added.
+     * @param mixed $options the options to be added.
      * @return $this the query object itself
      * @throws InvalidArgumentException if $options is not an array
      * @see options()
@@ -885,12 +887,13 @@ class Query extends Component implements QueryInterface
 
     /**
      * @inheritdoc
+     * @param array<mixed>|string|\yii\db\ExpressionInterface $condition
      */
     public function andWhere($condition)
     {
         if ($this->where === null) {
             $this->where = $condition;
-        } elseif (isset($this->where[0]) && $this->where[0] === 'and') {
+        } elseif (is_array($this->where) && isset($this->where[0]) && $this->where[0] === 'and') {
             $this->where[] = $condition;
         } else {
             $this->where = ['and', $this->where, $condition];
@@ -900,12 +903,13 @@ class Query extends Component implements QueryInterface
 
     /**
      * @inheritdoc
+     * @param array<mixed>|string|\yii\db\ExpressionInterface $condition
      */
     public function orWhere($condition)
     {
         if ($this->where === null) {
             $this->where = $condition;
-        } elseif (isset($this->where[0]) && $this->where[0] === 'or') {
+        } elseif (is_array($this->where) && isset($this->where[0]) && $this->where[0] === 'or') {
             $this->where[] = $condition;
         } else {
             $this->where = ['or', $this->where, $condition];
@@ -915,7 +919,7 @@ class Query extends Component implements QueryInterface
 
     /**
      * Set the `post_filter` part of the search query.
-     * @param string|array $filter
+     * @param string|array<mixed> $filter
      * @return $this the query object itself
      * @see $postFilter
      * @since 2.0.5
@@ -933,7 +937,7 @@ class Query extends Component implements QueryInterface
      * @see $explain
      * @since 2.0.5
      */
-    public function explain($explain)
+    public function explain(bool $explain)
     {
         $this->explain = $explain;
         return $this;

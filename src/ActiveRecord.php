@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
 use Yii;
@@ -49,23 +51,26 @@ use yii\helpers\StringHelper;
  * For Elasticsearch 7 and later (as configured in [[Connection]], [[type()]] is ignored.
  *
  * @property mixed $_id The primary key of the record. Can only be written to for new records, otherwise read-only.
- * @property-read array|null $highlight A list of arrays with highlighted excerpts indexed by field names.
- * @property-read float $score Returns the score of this record when it was retrieved via a [[find()]] query.
- * @property-read array|null $explanation An explanation for each hit on how its score was computed.
+ * @property-read array<mixed>|null $highlight A list of arrays with highlighted excerpts indexed by field names.
+ * @property-read float|null $score Returns the score of this record when it was retrieved via a [[find()]] query.
+ * @property-read array<mixed>|null $explanation An explanation for each hit on how its score was computed.
  * @property mixed $primaryKey The primary key value. An array (attribute name => attribute value) is returned if the primary key
  * is composite or `$asArray` is true. A string is returned otherwise (`null` will be returned if
  * the key value is `null`).
  *
  * @author Carsten Brandt <mail@cebe.cc>
  * @since 2.0
+ * @phpstan-consistent-constructor
  */
 class ActiveRecord extends BaseActiveRecord
 {
-    private $_id;
-    private $_score;
-    private $_version;
-    private $_highlight;
-    private $_explanation;
+    private int|string|null $_id = null;
+    private ?float $_score = null;
+    private ?int $_version = null;
+    /** @var array<mixed>|null */
+    private ?array $_highlight = null;
+    /** @var array<mixed>|null */
+    private ?array $_explanation = null;
 
 
     /**
@@ -74,15 +79,19 @@ class ActiveRecord extends BaseActiveRecord
      * You may override this method if you want to use a different database connection.
      * @return Connection the database connection used by this AR class.
      */
+    #[\Override]
     public static function getDb()
     {
-        return \Yii::$app->get('elasticsearch');
+        /** @var Connection $db */
+        $db = Yii::$app?->get('elasticsearch') ?? throw new InvalidConfigException('Application is not initialized.');
+        return $db;
     }
 
     /**
      * @inheritdoc
      * @return ActiveQuery the newly created [[ActiveQuery]] instance.
      */
+    #[\Override]
     public static function find()
     {
         return Yii::createObject(ActiveQuery::class, [get_called_class()]);
@@ -91,6 +100,7 @@ class ActiveRecord extends BaseActiveRecord
     /**
      * @inheritdoc
      */
+    #[\Override]
     public static function findOne($condition)
     {
         if (!is_array($condition)) {
@@ -101,28 +111,34 @@ class ActiveRecord extends BaseActiveRecord
             return empty($records) ? null : reset($records);
         }
 
-        $condition = static::filterCondition($condition);
-        return static::find()->andWhere($condition)->one();
+        $condition = self::filterCondition($condition);
+        /** @var static|null $record */
+        $record = static::find()->andWhere($condition)->one();
+        return $record;
     }
 
     /**
      * @inheritdoc
      */
+    #[\Override]
     public static function findAll($condition)
     {
         if (!ArrayHelper::isAssociative($condition)) {
             return static::mget(is_array($condition) ? array_values($condition) : [$condition]);
         }
 
-        $condition = static::filterCondition($condition);
-        return static::find()->andWhere($condition)->all();
+        $condition = self::filterCondition($condition);
+        /** @var static[] $records */
+        $records = static::find()->andWhere($condition)->all();
+        return $records;
     }
 
     /**
      * Filter out condition parts that are array valued, to prevent building arbitrary conditions.
-     * @param array $condition
+     * @param array<mixed> $condition
+     * @return array<mixed>
      */
-    private static function filterCondition($condition)
+    private static function filterCondition($condition): array
     {
         foreach ($condition as $k => $v) {
             if (is_array($v)) {
@@ -141,7 +157,7 @@ class ActiveRecord extends BaseActiveRecord
      * Gets a record by its primary key.
      *
      * @param mixed $primaryKey the primaryKey value
-     * @param array $options options given in this parameter are passed to Elasticsearch
+     * @param array<mixed> $options options given in this parameter are passed to Elasticsearch
      * as request URI parameters.
      * Please refer to the [Elasticsearch documentation](https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-get.html)
      * for more details on these options.
@@ -168,13 +184,13 @@ class ActiveRecord extends BaseActiveRecord
     /**
      * Gets a list of records by its primary keys.
      *
-     * @param array $primaryKeys an array of primaryKey values
-     * @param array $options options given in this parameter are passed to Elasticsearch
+     * @param array<mixed> $primaryKeys an array of primaryKey values
+     * @param array<mixed> $options options given in this parameter are passed to Elasticsearch
      * as request URI parameters.
      *
      * Please refer to the [Elasticsearch documentation](https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-get.html)
      * for more details on these options.
-     * @return array The record instances, or empty array if nothing was found
+     * @return array<mixed> The record instances, or empty array if nothing was found
      */
     public static function mget(array $primaryKeys, $options = [])
     {
@@ -208,7 +224,7 @@ class ActiveRecord extends BaseActiveRecord
     // TODO implement copy and move as pk change is not possible
 
     /**
-     * @return float returns the score of this record when it was retrieved via a [[find()]] query.
+     * @return float|null returns the score of this record when it was retrieved via a [[find()]] query.
      */
     public function getScore()
     {
@@ -216,7 +232,7 @@ class ActiveRecord extends BaseActiveRecord
     }
 
     /**
-     * @return array|null A list of arrays with highlighted excerpts indexed by field names.
+     * @return array<mixed>|null A list of arrays with highlighted excerpts indexed by field names.
      */
     public function getHighlight()
     {
@@ -224,7 +240,7 @@ class ActiveRecord extends BaseActiveRecord
     }
 
     /**
-     * @return array|null An explanation for each hit on how its score was computed.
+     * @return array<mixed>|null An explanation for each hit on how its score was computed.
      * @since 2.0.5
      */
     public function getExplanation()
@@ -254,7 +270,7 @@ class ActiveRecord extends BaseActiveRecord
      * @throws \yii\base\InvalidCallException when record is not new
      * @deprecated since 2.1.0
      */
-    public function setPrimaryKey($value)
+    public function setPrimaryKey($value): void
     {
         $pk = static::primaryKey()[0];
         $this->$pk = $value;
@@ -265,7 +281,7 @@ class ActiveRecord extends BaseActiveRecord
      * @param mixed $value
      * @throws \yii\base\InvalidCallException when record is not new
      */
-    public function set_id($value)
+    public function set_id($value): void
     {
         $pk = static::primaryKey()[0];
         if ($this->getIsNewRecord()) {
@@ -370,9 +386,10 @@ class ActiveRecord extends BaseActiveRecord
      *
      * @param ActiveRecord $record the record to be populated. In most cases this will be an instance
      * created by [[instantiate()]] beforehand.
-     * @param array $row attribute values (name => value)
+     * @param array<mixed> $row attribute values (name => value)
      */
-    public static function populateRecord($record, $row)
+    #[\Override]
+    public static function populateRecord($record, $row): void
     {
         $attributes = [];
         if (isset($row['_source'])) {
@@ -409,7 +426,7 @@ class ActiveRecord extends BaseActiveRecord
      * depends on the row data to be populated into the record.
      * For example, by creating a record based on the value of a column,
      * you may implement the so-called single-table inheritance mapping.
-     * @param array $row row data to be populated into the record.
+     * @param array<mixed> $row row data to be populated into the record.
      * This array consists of the following keys:
      *  - `_source`: refers to the attributes of the record.
      *  - `_type`: the type this record is stored in.
@@ -454,9 +471,9 @@ class ActiveRecord extends BaseActiveRecord
      *
      * @param bool $runValidation whether to perform validation before saving the record.
      * If the validation fails, the record will not be inserted into the database.
-     * @param array $attributes list of attributes that need to be saved. Defaults to null,
+     * @param array<mixed> $attributes list of attributes that need to be saved. Defaults to null,
      * meaning all attributes will be saved.
-     * @param array $options options given in this parameter are passed to Elasticsearch
+     * @param array<mixed> $options options given in this parameter are passed to Elasticsearch
      * as request URI parameters. These are among others:
      *
      * - `routing` define shard placement of this record.
@@ -514,9 +531,9 @@ class ActiveRecord extends BaseActiveRecord
      *
      * @param bool $runValidation whether to perform validation before saving the record.
      * If the validation fails, the record will not be inserted into the database.
-     * @param array $attributeNames list of attribute names that need to be saved. Defaults to null,
+     * @param array<mixed> $attributeNames list of attribute names that need to be saved. Defaults to null,
      * meaning all attributes that are loaded from DB will be saved.
-     * @param array $options options given in this parameter are passed to Elasticsearch
+     * @param array<mixed> $options options given in this parameter are passed to Elasticsearch
      * as request URI parameters. These are among others:
      *
      * - `routing` define shard placement of this record.
@@ -542,7 +559,7 @@ class ActiveRecord extends BaseActiveRecord
      * @return int|bool the number of rows affected, or false if validation fails
      * or [[beforeSave()]] stops the updating process.
      * @throws StaleObjectException if optimistic locking is enabled and the data being updated is outdated.
-     * @throws InvalidParamException if no [[version]] is available and optimistic locking is enabled.
+     * @throws InvalidArgumentException if no [[version]] is available and optimistic locking is enabled.
      * @throws Exception in case update failed.
      */
     public function update($runValidation = true, $attributeNames = null, $options = [])
@@ -554,12 +571,12 @@ class ActiveRecord extends BaseActiveRecord
     }
 
     /**
-     * @param array $attributes attributes to update
-     * @param array $options options given in this parameter are passed to Elasticsearch
+     * @param array<mixed> $attributes attributes to update
+     * @param array<mixed> $options options given in this parameter are passed to Elasticsearch
      * as request URI parameters. See [[update()]] for details.
      * @return int|false the number of rows affected, or false if [[beforeSave()]] stops the updating process.
      * @throws StaleObjectException if optimistic locking is enabled and the data being updated is outdated.
-     * @throws InvalidParamException if no [[version]] is available and optimistic locking is enabled.
+     * @throws InvalidArgumentException if no [[version]] is available and optimistic locking is enabled.
      * @throws Exception in case update failed.
      * @see update()
      */
@@ -621,8 +638,8 @@ class ActiveRecord extends BaseActiveRecord
      * Performs a quick and highly efficient scroll/scan query to get the list of primary keys that
      * satisfy the given condition. If condition is a list of primary keys
      * (e.g.: `['_id' => ['1', '2', '3']]`), the query is not performed for performance considerations.
-     * @param array $condition please refer to [[ActiveQuery::where()]] on how to specify this parameter
-     * @return array primary keys that correspond to given conditions
+     * @param array<mixed> $condition please refer to [[ActiveQuery::where()]] on how to specify this parameter
+     * @return array<mixed> primary keys that correspond to given conditions
      * @see updateAll()
      * @see updateAllCounters()
      * @see deleteAll()
@@ -652,8 +669,8 @@ class ActiveRecord extends BaseActiveRecord
      * Customer::updateAll(['status' => 1], ['status' => 2]);
      * ~~~
      *
-     * @param array $attributes attribute values (name-value pairs) to be saved into the table
-     * @param array $condition the conditions that will be passed to the `where()` method when building the query.
+     * @param array<mixed> $attributes attribute values (name-value pairs) to be saved into the table
+     * @param array<mixed> $condition the conditions that will be passed to the `where()` method when building the query.
      * Please refer to [[ActiveQuery::where()]] on how to specify this parameter.
      * @return int the number of rows updated
      * @throws Exception on error.
@@ -699,9 +716,9 @@ class ActiveRecord extends BaseActiveRecord
      * Customer::updateAllCounters(['age' => 1], ['status' => 2]);
      * ~~~
      *
-     * @param array $counters the counters to be updated (attribute name => increment value).
+     * @param array<mixed> $counters the counters to be updated (attribute name => increment value).
      * Use negative values if you want to decrement the counters.
-     * @param array $condition the conditions that will be passed to the `where()` method when building the query.
+     * @param array<mixed> $condition the conditions that will be passed to the `where()` method when building the query.
      * Please refer to [[ActiveQuery::where()]] on how to specify this parameter.
      * @return int the number of rows updated
      * @throws Exception on error.
@@ -752,7 +769,7 @@ class ActiveRecord extends BaseActiveRecord
     /**
      * @inheritdoc
      *
-     * @param array $options options given in this parameter are passed to Elasticsearch
+     * @param array<mixed> $options options given in this parameter are passed to Elasticsearch
      * as request URI parameters. These are among others:
      *
      * - `routing` define shard placement of this record.
@@ -829,7 +846,7 @@ class ActiveRecord extends BaseActiveRecord
      * Customer::deleteAll(['status' => 3]);
      * ~~~
      *
-     * @param array $condition the conditions that will be passed to the `where()` method when building the query.
+     * @param array<mixed> $condition the conditions that will be passed to the `where()` method when building the query.
      * Please refer to [[ActiveQuery::where()]] on how to specify this parameter.
      * @return int the number of rows deleted
      * @throws Exception on error.
@@ -889,13 +906,19 @@ class ActiveRecord extends BaseActiveRecord
      *
      * This method is not supported by Elasticsearch.
      */
-    public function unlinkAll($name, $delete = false)
+    #[\Override]
+    public function unlinkAll($name, $delete = false): void
     {
         throw new NotSupportedException('unlinkAll() is not supported by Elasticsearch, use unlink() instead.');
     }
 
-    public function link($name, $model, $extraColumns = [])
+    /**
+     * @param array<mixed> $extraColumns
+     */
+    #[\Override]
+    public function link($name, $model, $extraColumns = []): void
     {
+        /** @var ActiveQuery $relation */
         $relation = $this->getRelation($name);
 
         if ($relation->via === null) {
@@ -909,9 +932,9 @@ class ActiveRecord extends BaseActiveRecord
      * Validates model so that it does not contain array as its keys while linking.
      *
      * @param ActiveRecordInterface $model the model to be linked with the current one.
-     * @param ActiveQueryInterface|ActiveQuery the relational query object.
+     * @param ActiveQuery $relation the relational query object.
      */
-    protected function validateViaRelationLink($model, $relation)
+    protected function validateViaRelationLink($model, ActiveQueryInterface $relation): void
     {
         $p1 = $model->isPrimaryKey(array_keys($relation->link));
         $p2 = static::isPrimaryKey(array_values($relation->link));

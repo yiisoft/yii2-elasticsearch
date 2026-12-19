@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\elasticsearch;
 
 use yii\base\Event;
@@ -27,36 +29,34 @@ trait ActiveRecordTestTrait
     /* @var $this TestCase */
     /**
      * This method should return the classname of Customer class.
-     * @return string
+     * @return class-string<data\ar\Customer>
      */
     abstract public function getCustomerClass();
 
     /**
      * This method should return the classname of Order class.
-     * @return string
+     * @return class-string<data\ar\Order>
      */
     abstract public function getOrderClass();
 
     /**
      * This method should return the classname of OrderItem class.
-     * @return string
+     * @return class-string<data\ar\OrderItem>
      */
     abstract public function getOrderItemClass();
 
     /**
      * This method should return the classname of Item class.
-     * @return string
+     * @return class-string<data\ar\Item>
      */
     abstract public function getItemClass();
 
     public function testFind(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
         // find one
         $result = $customerClass::find();
-        $this->assertInstanceOf('\\yii\\db\\ActiveQueryInterface', $result);
+        $this->assertSame($customerClass, $result->modelClass);
         $customer = $result->one();
         $this->assertInstanceOf($customerClass, $customer);
 
@@ -101,7 +101,6 @@ trait ActiveRecordTestTrait
 
     public function testFindAsArray(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
 
         // asArray
@@ -137,7 +136,6 @@ trait ActiveRecordTestTrait
 
     public function testHasAttribute(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
 
         $customer = new $customerClass();
@@ -147,6 +145,7 @@ trait ActiveRecordTestTrait
         $this->assertFalse($customer->hasAttribute(42));
 
         $customer = $customerClass::findOne(1);
+        $this->assertNotNull($customer);
         $this->assertTrue($customer->hasAttribute('email'));
         $this->assertFalse($customer->hasAttribute(0));
         $this->assertFalse($customer->hasAttribute(null));
@@ -155,10 +154,8 @@ trait ActiveRecordTestTrait
 
     public function testFindScalar(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         // query scalar
         $customerName = $customerClass::find()->where(['_id' => 2])->scalar('name');
         $this->assertEquals('user2', $customerName);
@@ -172,19 +169,15 @@ trait ActiveRecordTestTrait
 
     public function testFindColumn(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $this->assertEquals(['user1', 'user2', 'user3'], $customerClass::find()->orderBy(['name' => SORT_ASC])->column('name'));
         $this->assertEquals(['user3', 'user2', 'user1'], $customerClass::find()->orderBy(['name' => SORT_DESC])->column('name'));
     }
 
     public function testFindIndexBy(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
         // indexBy
         $customers = $customerClass::find()->indexBy('name')->orderBy('_id')->all();
         $this->assertCount(3, $customers);
@@ -204,10 +197,8 @@ trait ActiveRecordTestTrait
 
     public function testFindIndexByAsArray(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         // indexBy + asArray
         $customers = $customerClass::find()->asArray()->indexBy('name')->all();
         $this->assertCount(3, $customers);
@@ -251,13 +242,12 @@ trait ActiveRecordTestTrait
 
     public function testRefresh(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $customer = new $customerClass();
         $this->assertFalse($customer->refresh());
 
         $customer = $customerClass::findOne(1);
+        $this->assertNotNull($customer);
         $customer->name = 'to be refreshed';
         $this->assertTrue($customer->refresh());
         $this->assertEquals('user1', $customer->name);
@@ -265,12 +255,9 @@ trait ActiveRecordTestTrait
 
     public function testEquals(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $itemClass \yii\db\ActiveRecordInterface */
         $itemClass = $this->getItemClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $customerA = new $customerClass();
         $customerB = new $customerClass();
         $this->assertFalse($customerA->equals($customerB));
@@ -280,23 +267,26 @@ trait ActiveRecordTestTrait
         $this->assertFalse($customerA->equals($customerB));
 
         $customerA = $customerClass::findOne(1);
+        $this->assertNotNull($customerA);
         $customerB = $customerClass::findOne(2);
+        $this->assertNotNull($customerB);
         $this->assertFalse($customerA->equals($customerB));
 
         $customerB = $customerClass::findOne(1);
+        $this->assertNotNull($customerB);
         $this->assertTrue($customerA->equals($customerB));
 
         $customerA = $customerClass::findOne(1);
+        $this->assertNotNull($customerA);
         $customerB = $itemClass::findOne(1);
+        $this->assertNotNull($customerB);
         $this->assertFalse($customerA->equals($customerB));
     }
 
     public function testFindCount(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $this->assertEquals(3, $customerClass::find()->count());
 
         $this->assertEquals(1, $customerClass::find()->where(['_id' => 1])->count());
@@ -313,27 +303,29 @@ trait ActiveRecordTestTrait
 
     public function testFindLimit(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         // all()
         $customers = $customerClass::find()->all();
         $this->assertCount(3, $customers);
 
         $customers = $customerClass::find()->orderBy('_id')->limit(1)->all();
+        $this->assertContainsOnlyInstancesOf($customerClass, $customers);
         $this->assertCount(1, $customers);
         $this->assertEquals('user1', $customers[0]->name);
 
         $customers = $customerClass::find()->orderBy('_id')->limit(1)->offset(1)->all();
+        $this->assertContainsOnlyInstancesOf($customerClass, $customers);
         $this->assertCount(1, $customers);
         $this->assertEquals('user2', $customers[0]->name);
 
         $customers = $customerClass::find()->orderBy('_id')->limit(1)->offset(2)->all();
+        $this->assertContainsOnlyInstancesOf($customerClass, $customers);
         $this->assertCount(1, $customers);
         $this->assertEquals('user3', $customers[0]->name);
 
         $customers = $customerClass::find()->orderBy('_id')->limit(2)->offset(1)->all();
+        $this->assertContainsOnlyInstancesOf($customerClass, $customers);
         $this->assertCount(2, $customers);
         $this->assertEquals('user2', $customers[0]->name);
         $this->assertEquals('user3', $customers[1]->name);
@@ -343,15 +335,19 @@ trait ActiveRecordTestTrait
 
         // one()
         $customer = $customerClass::find()->orderBy('_id')->one();
+        $this->assertInstanceOf($customerClass, $customer);
         $this->assertEquals('user1', $customer->name);
 
         $customer = $customerClass::find()->orderBy('_id')->offset(0)->one();
+        $this->assertInstanceOf($customerClass, $customer);
         $this->assertEquals('user1', $customer->name);
 
         $customer = $customerClass::find()->orderBy('_id')->offset(1)->one();
+        $this->assertInstanceOf($customerClass, $customer);
         $this->assertEquals('user2', $customer->name);
 
         $customer = $customerClass::find()->orderBy('_id')->offset(2)->one();
+        $this->assertInstanceOf($customerClass, $customer);
         $this->assertEquals('user3', $customer->name);
 
         $customer = $customerClass::find()->offset(3)->one();
@@ -360,10 +356,8 @@ trait ActiveRecordTestTrait
 
     public function testFindComplexCondition(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $this->assertEquals(2, $customerClass::find()->where(['OR', ['name' => 'user1'], ['name' => 'user2']])->count());
         $this->assertCount(2, $customerClass::find()->where(['OR', ['name' => 'user1'], ['name' => 'user2']])->all());
 
@@ -376,26 +370,24 @@ trait ActiveRecordTestTrait
 
     public function testFindNullValues(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $customer = $customerClass::findOne(2);
+        $this->assertNotNull($customer);
         $customer->name = null;
         $customer->save(false);
         Record::refreshIndex($customerClass, $customerClass::$db);
 
         $result = $customerClass::find()->where(['name' => null])->all();
+        $this->assertContainsOnlyInstancesOf($customerClass, $result);
         $this->assertCount(1, $result);
         $this->assertEquals(2, reset($result)->_id);
     }
 
     public function testExists(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $this->assertTrue($customerClass::find()->where(['_id' => 2])->exists());
         $this->assertFalse($customerClass::find()->where(['_id' => 5])->exists());
         $this->assertTrue($customerClass::find()->where(['name' => 'user1'])->exists());
@@ -408,10 +400,8 @@ trait ActiveRecordTestTrait
 
     public function testFindLazy(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $customer = $customerClass::findOne(2);
         $this->assertFalse($customer->isRelationPopulated('orders'));
         $orders = $customer->orders;
@@ -436,13 +426,11 @@ trait ActiveRecordTestTrait
 
     public function testFindEager(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $orderClass \yii\db\ActiveRecordInterface */
         $orderClass = $this->getOrderClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $customers = $customerClass::find()->with('orders')->indexBy('_id')->all();
+        $this->assertContainsOnlyInstancesOf($customerClass, $customers);
         ksort($customers);
         $this->assertCount(3, $customers);
         $this->assertTrue($customers[1]->isRelationPopulated('orders'));
@@ -456,16 +444,19 @@ trait ActiveRecordTestTrait
         $this->assertFalse($customers[1]->isRelationPopulated('orders'));
 
         $customer = $customerClass::find()->where(['_id' => 1])->with('orders')->one();
+        $this->assertInstanceOf($customerClass, $customer);
         $this->assertTrue($customer->isRelationPopulated('orders'));
         $this->assertCount(1, $customer->orders);
         $this->assertCount(1, $customer->relatedRecords);
 
         // multiple with() calls
         $orders = $orderClass::find()->with('customer', 'items')->all();
+        $this->assertContainsOnlyInstancesOf($orderClass, $orders);
         $this->assertCount(3, $orders);
         $this->assertTrue($orders[0]->isRelationPopulated('customer'));
         $this->assertTrue($orders[0]->isRelationPopulated('items'));
         $orders = $orderClass::find()->with('customer')->with('items')->all();
+        $this->assertContainsOnlyInstancesOf($orderClass, $orders);
         $this->assertCount(3, $orders);
         $this->assertTrue($orders[0]->isRelationPopulated('customer'));
         $this->assertTrue($orders[0]->isRelationPopulated('items'));
@@ -473,12 +464,11 @@ trait ActiveRecordTestTrait
 
     public function testFindLazyVia(): void
     {
-        /* @var $orderClass \yii\db\ActiveRecordInterface */
         $orderClass = $this->getOrderClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         /* @var $order Order */
         $order = $orderClass::findOne(1);
+        $this->assertNotNull($order);
         $this->assertEquals(1, $order->_id);
         $this->assertCount(2, $order->items);
         $this->assertEquals(1, $order->items[0]->_id);
@@ -487,10 +477,8 @@ trait ActiveRecordTestTrait
 
     public function testFindLazyVia2(): void
     {
-        /* @var $orderClass \yii\db\ActiveRecordInterface */
         $orderClass = $this->getOrderClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         /* @var $order Order */
         $order = $orderClass::findOne(1);
         $order->_id = 100;
@@ -499,10 +487,8 @@ trait ActiveRecordTestTrait
 
     public function testFindEagerViaRelation(): void
     {
-        /* @var $orderClass \yii\db\ActiveRecordInterface */
         $orderClass = $this->getOrderClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $orders = $orderClass::find()->with('items')->orderBy('_id')->all();
         $this->assertCount(3, $orders);
         $order = $orders[0];
@@ -515,11 +501,10 @@ trait ActiveRecordTestTrait
 
     public function testFindNestedRelation(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $customers = $customerClass::find()->with('orders', 'orders.items')->indexBy('_id')->all();
+        $this->assertContainsOnlyInstancesOf($customerClass, $customers);
         ksort($customers);
         $this->assertCount(3, $customers);
         $this->assertTrue($customers[1]->isRelationPopulated('orders'));
@@ -536,6 +521,7 @@ trait ActiveRecordTestTrait
         $this->assertCount(1, $customers[2]->orders[1]->items);
 
         $customers = $customerClass::find()->where(['_id' => 1])->with('ordersWithItems')->one();
+        $this->assertInstanceOf($customerClass, $customers);
         $this->assertTrue($customers->isRelationPopulated('ordersWithItems'));
         $this->assertCount(1, $customers->ordersWithItems);
 
@@ -552,10 +538,8 @@ trait ActiveRecordTestTrait
      */
     public function testFindEagerViaRelationPreserveOrder(): void
     {
-        /* @var $orderClass \yii\db\ActiveRecordInterface */
         $orderClass = $this->getOrderClass();
 
-        /* @var $this TestCase|ActiveRecordTestTrait */
 
         /*
         Item (name, category_id)
@@ -588,6 +572,7 @@ trait ActiveRecordTestTrait
             Item 3: 'Ice Age', 2
          */
         $orders = $orderClass::find()->with('itemsInOrder1')->orderBy('created_at')->all();
+        $this->assertContainsOnlyInstancesOf($orderClass, $orders);
         $this->assertCount(3, $orders);
 
         $order = $orders[0];
@@ -615,10 +600,10 @@ trait ActiveRecordTestTrait
     // different order in via table
     public function testFindEagerViaRelationPreserveOrderB(): void
     {
-        /* @var $orderClass \yii\db\ActiveRecordInterface */
         $orderClass = $this->getOrderClass();
 
         $orders = $orderClass::find()->with('itemsInOrder2')->orderBy('created_at')->all();
+        $this->assertContainsOnlyInstancesOf($orderClass, $orders);
         $this->assertCount(3, $orders);
 
         $order = $orders[0];
@@ -645,16 +630,12 @@ trait ActiveRecordTestTrait
 
     public function testLink(): void
     {
-        /* @var $orderClass \yii\db\ActiveRecordInterface */
-        /* @var $itemClass \yii\db\ActiveRecordInterface */
-        /* @var $orderItemClass \yii\db\ActiveRecordInterface */
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
         $orderClass = $this->getOrderClass();
         $orderItemClass = $this->getOrderItemClass();
         $itemClass = $this->getItemClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $customer = $customerClass::findOne(2);
+        $this->assertNotNull($customer);
         $this->assertCount(2, $customer->orders);
 
         // has many
@@ -674,19 +655,22 @@ trait ActiveRecordTestTrait
         $order->total = 100;
         $this->assertTrue($order->isNewRecord);
         $customer = $customerClass::findOne(1);
+        $this->assertNotNull($customer);
         $this->assertNull($order->customer);
         $order->link('customer', $customer);
         $this->assertFalse($order->isNewRecord);
         $this->assertEquals(1, $order->customer_id);
-        $this->assertEquals(1, $order->customer->_id);
+        $this->assertEquals(1, $order->customer?->_id);
 
         // via model
         $order = $orderClass::findOne(1);
+        $this->assertNotNull($order);
         $this->assertCount(2, $order->items);
         $this->assertCount(2, $order->orderItems);
         $orderItem = $orderItemClass::findOne(['order_id' => 1, 'item_id' => 3]);
         $this->assertNull($orderItem);
         $item = $itemClass::findOne(3);
+        $this->assertNotNull($item);
         $order->link('items', $item, ['quantity' => 10, 'subtotal' => 100]);
         Record::refreshIndex($orderItemClass, $orderItemClass::$db);
 
@@ -705,6 +689,7 @@ trait ActiveRecordTestTrait
 
         // has many with delete
         $customer = $customerClass::findOne(2);
+        $this->assertNotNull($customer);
         $this->assertCount(2, $customer->orders);
         $customer->unlink('orders', $customer->orders[1], true);
         Record::refreshIndex($orderClass, $orderClass::$db);
@@ -720,11 +705,13 @@ trait ActiveRecordTestTrait
 
         // has many without delete
         $customer = $customerClass::findOne(2);
+        $this->assertNotNull($customer);
         $this->assertCount(2, $customer->orders);
         $customer->unlink('orders', $customer->orders[1], false);
 
         $this->assertCount(1, $customer->orders);
         $order = $orderClass::findOne(3);
+        $this->assertNotNull($order);
 
         $this->assertEquals(3, $order->_id);
         $this->assertNull($order->customer_id);
@@ -737,6 +724,7 @@ trait ActiveRecordTestTrait
 
         // via model with delete
         $order = $orderClass::findOne(2);
+        $this->assertNotNull($order);
         $this->assertCount(3, $order->items);
         $this->assertCount(3, $order->orderItems);
         $order->unlink('items', $order->items[2], true);
@@ -753,6 +741,7 @@ trait ActiveRecordTestTrait
 
         // via model without delete
         $order = $orderClass::findOne(2);
+        $this->assertNotNull($order);
         $this->assertCount(3, $order->items);
         $order->unlink('items', $order->items[2], false);
         Record::refreshIndex($orderItemClass, $orderItemClass::$db);
@@ -761,14 +750,12 @@ trait ActiveRecordTestTrait
         $this->assertCount(2, $order->orderItems);
     }
 
-    public static $afterSaveNewRecord;
-    public static $afterSaveInsert;
+    public static ?bool $afterSaveNewRecord;
+    public static ?bool $afterSaveInsert;
 
     public function testInsert(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $customer = new $customerClass();
         $customer->email = 'user4@example.com';
         $customer->name = 'user4';
@@ -790,9 +777,7 @@ trait ActiveRecordTestTrait
 
     public function testExplicitPkOnAutoIncrement(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
         $customer = new $customerClass();
         $customer->_id = 1337;
         $customer->email = 'user1337@example.com';
@@ -809,9 +794,7 @@ trait ActiveRecordTestTrait
 
     public function testUpdate(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
         // save
         /* @var $customer Customer */
         $customer = $customerClass::findOne(2);
@@ -830,15 +813,18 @@ trait ActiveRecordTestTrait
         $this->assertFalse(static::$afterSaveNewRecord);
         $this->assertFalse(static::$afterSaveInsert);
         $customer2 = $customerClass::findOne(2);
+        $this->assertNotNull($customer2);
         $this->assertEquals('user2x', $customer2->name);
 
         // updateAll
         $customer = $customerClass::findOne(3);
+        $this->assertNotNull($customer);
         $this->assertEquals('user3', $customer->name);
         $ret = $customerClass::updateAll(['name' => 'temp'], ['_id' => 3]);
         Record::refreshIndex($customerClass, $customerClass::$db);
         $this->assertEquals(1, $ret);
         $customer = $customerClass::findOne(3);
+        $this->assertNotNull($customer);
         $this->assertEquals('temp', $customer->name);
 
         $ret = $customerClass::updateAll(['name' => 'tempX']);
@@ -852,9 +838,7 @@ trait ActiveRecordTestTrait
 
     public function testUpdateAttributes(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
         /* @var $customer Customer */
         $customer = $customerClass::findOne(2);
         $this->assertInstanceOf($customerClass, $customer);
@@ -870,9 +854,11 @@ trait ActiveRecordTestTrait
         $this->assertNull(static::$afterSaveNewRecord);
         $this->assertNull(static::$afterSaveInsert);
         $customer2 = $customerClass::findOne(2);
+        $this->assertNotNull($customer2);
         $this->assertEquals('user2x', $customer2->name);
 
         $customer = $customerClass::findOne(1);
+        $this->assertNotNull($customer);
         $this->assertEquals('user1', $customer->name);
         $this->assertEquals(1, $customer->status);
         $customer->name = 'user1x';
@@ -881,29 +867,31 @@ trait ActiveRecordTestTrait
         $this->assertEquals('user1x', $customer->name);
         $this->assertEquals(2, $customer->status);
         $customer = $customerClass::findOne(1);
+        $this->assertNotNull($customer);
         $this->assertEquals('user1x', $customer->name);
         $this->assertEquals(1, $customer->status);
     }
 
     public function testUpdateCounters(): void
     {
-        /* @var $orderItemClass \yii\db\ActiveRecordInterface */
         $orderItemClass = $this->getOrderItemClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
         // updateCounters
         $pk = ['order_id' => 2, 'item_id' => 4];
         $orderItem = $orderItemClass::findOne($pk);
+        $this->assertNotNull($orderItem);
         $this->assertEquals(1, $orderItem->quantity);
         $ret = $orderItem->updateCounters(['quantity' => -1]);
         Record::refreshIndex($orderItemClass, $orderItemClass::$db);
         $this->assertEquals(1, $ret);
         $this->assertEquals(0, $orderItem->quantity);
         $orderItem = $orderItemClass::findOne($pk);
+        $this->assertNotNull($orderItem);
         $this->assertEquals(0, $orderItem->quantity);
 
         // updateAllCounters
         $pk = ['order_id' => 1, 'item_id' => 2];
         $orderItem = $orderItemClass::findOne($pk);
+        $this->assertNotNull($orderItem);
         $this->assertEquals(2, $orderItem->quantity);
         $ret = $orderItemClass::updateAllCounters([
             'quantity' => 3,
@@ -912,15 +900,14 @@ trait ActiveRecordTestTrait
         Record::refreshIndex($orderItemClass, $orderItemClass::$db);
         $this->assertEquals(1, $ret);
         $orderItem = $orderItemClass::findOne($pk);
+        $this->assertNotNull($orderItem);
         $this->assertEquals(5, $orderItem->quantity);
         $this->assertEquals(30, $orderItem->subtotal);
     }
 
     public function testDelete(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
         // delete
         $customer = $customerClass::findOne(2);
         $this->assertInstanceOf($customerClass, $customer);
@@ -946,11 +933,8 @@ trait ActiveRecordTestTrait
 
     public function testAfterFind(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $orderClass BaseActiveRecord */
         $orderClass = $this->getOrderClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
 
         $afterFindCalls = [];
         Event::on(BaseActiveRecord::class, BaseActiveRecord::EVENT_AFTER_FIND, function ($event) use (&$afterFindCalls) {
@@ -970,25 +954,22 @@ trait ActiveRecordTestTrait
         $afterFindCalls = [];
 
         $customer = $customerClass::find()->where(['_id' => 1])->all();
-        $this->assertNotNull($customer);
+        $this->assertCount(1, $customer);
         $this->assertEquals([[$customerClass, false, 1, false]], $afterFindCalls);
         $afterFindCalls = [];
 
         $customer = $customerClass::find()->where(['_id' => 1])->with('orders')->all();
-        $this->assertNotNull($customer);
+        $this->assertCount(1, $customer);
         $this->assertEquals([
             [$this->getOrderClass(), false, 1, false],
             [$customerClass, false, 1, true],
         ], $afterFindCalls);
         $afterFindCalls = [];
 
-        if ($this instanceof \yiiunit\extensions\redis\ActiveRecordTest) { // TODO redis does not support orderBy() yet
-            $customer = $customerClass::find()->where(['_id' => [1, 2]])->with('orders')->all();
-        } else {
-            // orderBy is needed to avoid random test failure
-            $customer = $customerClass::find()->where(['_id' => [1, 2]])->with('orders')->orderBy('name')->all();
-        }
-        $this->assertNotNull($customer);
+        // orderBy is needed to avoid random test failure
+        $customer = $customerClass::find()->where(['_id' => [1, 2]])->with('orders')->orderBy('name')->all();
+
+        $this->assertCount(2, $customer);
         $this->assertEquals([
             [$orderClass, false, 1, false],
             [$orderClass, false, 2, false],
@@ -1003,9 +984,7 @@ trait ActiveRecordTestTrait
 
     public function testAfterRefresh(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
 
         $afterRefreshCalls = [];
         Event::on(BaseActiveRecord::class, BaseActiveRecord::EVENT_AFTER_REFRESH, function ($event) use (&$afterRefreshCalls) {
@@ -1024,9 +1003,7 @@ trait ActiveRecordTestTrait
 
     public function testFindEmptyInCondition(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
-        /* @var $this TestCase|ActiveRecordTestTrait */
 
         $customers = $customerClass::find()->where(['_id' => [1]])->all();
         $this->assertCount(1, $customers);
@@ -1043,13 +1020,12 @@ trait ActiveRecordTestTrait
 
     public function testFindEagerIndexBy(): void
     {
-        /* @var $this TestCase|ActiveRecordTestTrait */
 
-        /* @var $orderClass \yii\db\ActiveRecordInterface */
         $orderClass = $this->getOrderClass();
 
         /* @var $order Order */
         $order = $orderClass::find()->with('itemsIndexed')->where(['_id' => 1])->one();
+        $this->assertInstanceOf($orderClass, $order);
         $this->assertTrue($order->isRelationPopulated('itemsIndexed'));
         $items = $order->itemsIndexed;
         $this->assertCount(2, $items);
@@ -1058,6 +1034,7 @@ trait ActiveRecordTestTrait
 
         /* @var $order Order */
         $order = $orderClass::find()->with('itemsIndexed')->where(['_id' => 2])->one();
+        $this->assertInstanceOf($orderClass, $order);
         $this->assertTrue($order->isRelationPopulated('itemsIndexed'));
         $items = $order->itemsIndexed;
         $this->assertCount(3, $items);
@@ -1068,7 +1045,6 @@ trait ActiveRecordTestTrait
 
     public function testAttributeAccess(): void
     {
-        /* @var $customerClass \yii\db\ActiveRecordInterface */
         $customerClass = $this->getCustomerClass();
         $model = new $customerClass();
 
@@ -1132,11 +1108,11 @@ trait ActiveRecordTestTrait
      */
     public function testViaWithCallable(): void
     {
-        /* @var $orderClass \yii\db\ActiveRecordInterface */
         $orderClass = $this->getOrderClass();
 
         /* @var Order $order */
         $order = $orderClass::findOne(2);
+        $this->assertNotNull($order);
 
         $expensiveItems = $order->expensiveItemsUsingViaWithCallable;
         $cheapItems = $order->cheapItemsUsingViaWithCallable;

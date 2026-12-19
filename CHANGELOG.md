@@ -4,6 +4,8 @@ Yii Framework 2 Elasticsearch extension Change Log
 2.3.0 under development
 ------------------------
 
+- Enh #: Raise min version to PHP 8.3 (@s1lver)
+- Enh #: Raise the minimum required Yii version from 2.0.54 to 2.0.56 (@s1lver)
 
 
 2.2.0 December 15, 2026

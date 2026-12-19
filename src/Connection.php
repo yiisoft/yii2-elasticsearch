@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
 use Yii;
@@ -31,14 +33,14 @@ class Connection extends Component
     /**
      * @event Event an event that is triggered after a DB connection is established
      */
-    public const EVENT_AFTER_OPEN = 'afterOpen';
+    public const string EVENT_AFTER_OPEN = 'afterOpen';
 
     /**
      * @var bool whether to autodetect available cluster nodes on [[open()]]
      */
     public $autodetectCluster = true;
     /**
-     * @var array The Elasticsearch cluster nodes to connect to.
+     * @var array<mixed> The Elasticsearch cluster nodes to connect to.
      *
      * This is populated with the result of a cluster nodes request when [[autodetectCluster]] is true.
      *
@@ -62,11 +64,11 @@ class Connection extends Component
         ['http_address' => 'inet[/127.0.0.1:9200]'],
     ];
     /**
-     * @var string the active node. Key of one of the [[nodes]]. Will be randomly selected on [[open()]].
+     * @var int|string|null the active node. Key of one of the [[nodes]]. Will be randomly selected on [[open()]].
      */
     public $activeNode;
     /**
-     * @var array Authentication data used to connect to the Elasticsearch node.
+     * @var array<mixed> Authentication data used to connect to the Elasticsearch node.
      *
      * Array elements:
      *
@@ -99,7 +101,7 @@ class Connection extends Component
      */
     public $dataTimeout = null;
     /**
-     * @var array additional options used to configure curl session
+     * @var array<mixed> additional options used to configure curl session
      * @since 2.1.4
      */
     public $curlOptions = [];
@@ -111,12 +113,13 @@ class Connection extends Component
     public $dslVersion = 5;
 
     /**
-     * @var resource the curl instance returned by [curl_init()](https://php.net/manual/en/function.curl-init.php).
+     * @var \CurlHandle|null the curl instance returned by [curl_init()](https://php.net/manual/en/function.curl-init.php).
      */
-    private $_curl;
+    private ?\CurlHandle $_curl = null;
 
 
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         foreach ($this->nodes as &$node) {
             if (!isset($node['http_address'])) {
@@ -133,7 +136,7 @@ class Connection extends Component
 
     /**
      * Closes the connection when this component is being serialized.
-     * @return array
+     * @return array<mixed>
      */
     public function __sleep()
     {
@@ -156,7 +159,7 @@ class Connection extends Component
      * It does nothing if a DB connection has already been established.
      * @throws Exception if connection fails
      */
-    public function open()
+    public function open(): void
     {
         if ($this->activeNode !== null) {
             return;
@@ -164,7 +167,7 @@ class Connection extends Component
         if (empty($this->nodes)) {
             throw new InvalidConfigException('Elasticsearch needs at least one node to operate.');
         }
-        $this->_curl = curl_init();
+        $this->_curl = curl_init() ?: throw new Exception('Failed to initialize cURL.');
         if ($this->autodetectCluster) {
             $this->populateNodes();
         }
@@ -179,7 +182,7 @@ class Connection extends Component
      * @throws Exception if no active node(s) found
      * @since 2.0.4
      */
-    protected function populateNodes()
+    protected function populateNodes(): void
     {
         $node = reset($this->nodes);
         $host = $node['http_address'];
@@ -210,7 +213,7 @@ class Connection extends Component
         if (!empty($nodes)) {
             $this->nodes = array_values($nodes);
         } else {
-            curl_close($this->_curl);
+            $this->_curl = null;
             throw new Exception('Cluster autodetection did not find any active node. Make sure a GET /_nodes reguest on the hosts defined in the config returns the "http_address" field for each node.');
         }
     }
@@ -218,7 +221,7 @@ class Connection extends Component
     /**
      * select active node randomly
      */
-    protected function selectActiveNode()
+    protected function selectActiveNode(): void
     {
         $keys = array_keys($this->nodes);
         $this->activeNode = $keys[random_int(0, count($keys) - 1)];
@@ -228,7 +231,7 @@ class Connection extends Component
      * Closes the currently active DB connection.
      * It does nothing if the connection is already closed.
      */
-    public function close()
+    public function close(): void
     {
         if ($this->activeNode === null) {
             return;
@@ -236,10 +239,7 @@ class Connection extends Component
         Yii::debug('Closing connection to Elasticsearch. Active node was: '
             . $this->nodes[$this->activeNode]['http']['publish_address'], __CLASS__);
         $this->activeNode = null;
-        if ($this->_curl) {
-            curl_close($this->_curl);
-            $this->_curl = null;
-        }
+        $this->_curl = null;
     }
 
     /**
@@ -247,7 +247,7 @@ class Connection extends Component
      * This method is invoked right after the DB connection is established.
      * The default implementation triggers an [[EVENT_AFTER_OPEN]] event.
      */
-    protected function initConnection()
+    protected function initConnection(): void
     {
         $this->trigger(self::EVENT_AFTER_OPEN);
     }
@@ -263,7 +263,7 @@ class Connection extends Component
 
     /**
      * Creates a command for execution.
-     * @param array $config the configuration for the Command class
+     * @param array<mixed> $config the configuration for the Command class
      * @return Command the DB command
      */
     public function createCommand($config = [])
@@ -277,7 +277,7 @@ class Connection extends Component
 
     /**
      * Creates a bulk command for execution.
-     * @param array $config the configuration for the [[BulkCommand]] class
+     * @param array<mixed> $config the configuration for the [[BulkCommand]] class
      * @return BulkCommand the DB command
      * @since 2.0.5
      */
@@ -302,8 +302,8 @@ class Connection extends Component
     /**
      * Performs GET HTTP request
      *
-     * @param string|array $url URL
-     * @param array $options URL options
+     * @param string|array<mixed> $url URL
+     * @param array<mixed> $options URL options
      * @param string $body request body
      * @param bool $raw if response body contains JSON and should be decoded
      * @return mixed response
@@ -319,8 +319,8 @@ class Connection extends Component
     /**
      * Performs HEAD HTTP request
      *
-     * @param string|array $url URL
-     * @param array $options URL options
+     * @param string|array<mixed> $url URL
+     * @param array<mixed> $options URL options
      * @param string $body request body
      * @return mixed response
      * @throws Exception
@@ -335,8 +335,8 @@ class Connection extends Component
     /**
      * Performs POST HTTP request
      *
-     * @param string|array $url URL
-     * @param array $options URL options
+     * @param string|array<mixed> $url URL
+     * @param array<mixed> $options URL options
      * @param string $body request body
      * @param bool $raw if response body contains JSON and should be decoded
      * @return mixed response
@@ -352,8 +352,8 @@ class Connection extends Component
     /**
      * Performs PUT HTTP request
      *
-     * @param string|array $url URL
-     * @param array $options URL options
+     * @param string|array<mixed> $url URL
+     * @param array<mixed> $options URL options
      * @param string $body request body
      * @param bool $raw if response body contains JSON and should be decoded
      * @return mixed response
@@ -369,8 +369,8 @@ class Connection extends Component
     /**
      * Performs DELETE HTTP request
      *
-     * @param string|array $url URL
-     * @param array $options URL options
+     * @param string|array<mixed> $url URL
+     * @param array<mixed> $options URL options
      * @param string $body request body
      * @param bool $raw if response body contains JSON and should be decoded
      * @return mixed response
@@ -386,15 +386,15 @@ class Connection extends Component
     /**
      * Creates URL
      *
-     * @param string|array $path path
-     * @param array $options URL options
-     * @return array
+     * @param string|array<mixed> $path path
+     * @param array<mixed> $options URL options
+     * @return array<mixed>
      */
     private function createUrl($path, $options = [])
     {
         if (!is_string($path)) {
             $url = implode('/', array_map(function ($a) {
-                return urlencode(is_array($a) ? implode(',', $a) : $a);
+                return urlencode(is_array($a) ? implode(',', $a) : (string) $a);
             }, $path));
             if (!empty($options)) {
                 $url .= '?' . http_build_query($options);
@@ -417,7 +417,7 @@ class Connection extends Component
      * Performs HTTP request
      *
      * @param string $method method name
-     * @param string $url URL
+     * @param non-empty-string|array<mixed> $url URL
      * @param string $requestBody request body
      * @param bool $raw if response body contains JSON and should be decoded
      * @return mixed if request failed
@@ -514,11 +514,11 @@ class Connection extends Component
             Yii::beginProfile($profile, __METHOD__);
         }
 
-        $this->resetCurlHandle();
-        curl_setopt($this->_curl, CURLOPT_URL, $url);
-        curl_setopt_array($this->_curl, $options);
-        if (curl_exec($this->_curl) === false) {
-            throw new Exception('Elasticsearch request failed: ' . curl_errno($this->_curl) . ' - ' . curl_error($this->_curl), [
+        $curl = $this->resetCurlHandle();
+        curl_setopt($curl, CURLOPT_URL, $url);
+        curl_setopt_array($curl, $options);
+        if (curl_exec($curl) === false) {
+            throw new Exception('Elasticsearch request failed: ' . curl_errno($curl) . ' - ' . curl_error($curl), [
                 'requestMethod' => $method,
                 'requestUrl' => $url,
                 'requestBody' => $requestBody,
@@ -527,7 +527,7 @@ class Connection extends Component
             ]);
         }
 
-        $responseCode = curl_getinfo($this->_curl, CURLINFO_HTTP_CODE);
+        $responseCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
         if ($profile !== false) {
             Yii::endProfile($profile, __METHOD__);
@@ -578,7 +578,7 @@ class Connection extends Component
         }
     }
 
-    private function resetCurlHandle()
+    private function resetCurlHandle(): \CurlHandle
     {
         // these functions do not get reset by curl automatically
         static $unsetValues = [
@@ -588,10 +588,10 @@ class Connection extends Component
             CURLOPT_PROGRESSFUNCTION => null,
             CURLOPT_POSTFIELDS => null,
         ];
-        curl_setopt_array($this->_curl, $unsetValues);
-        if (function_exists('curl_reset')) { // since PHP 5.5.0
-            curl_reset($this->_curl);
-        }
+        $curl = $this->_curl ?? throw new Exception('Connection is closed.');
+        curl_setopt_array($curl, $unsetValues);
+        curl_reset($curl);
+        return $curl;
     }
 
     /**
@@ -599,7 +599,7 @@ class Connection extends Component
      * @param $body
      * @return mixed
      */
-    protected function decodeErrorBody($body)
+    protected function decodeErrorBody(string $body)
     {
         try {
             $decoded = Json::decode($body);
@@ -612,12 +612,12 @@ class Connection extends Component
         }
     }
 
-    public function getNodeInfo()
+    public function getNodeInfo(): mixed
     {
         return $this->get([]);
     }
 
-    public function getClusterState()
+    public function getClusterState(): mixed
     {
         return $this->get(['_cluster', 'state']);
     }

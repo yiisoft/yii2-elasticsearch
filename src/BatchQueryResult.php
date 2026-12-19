@@ -6,9 +6,10 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
-use ReturnTypeWillChange;
 use yii\base\BaseObject;
 
 /**
@@ -38,6 +39,7 @@ use yii\base\BaseObject;
  *
  * @author Konstantin Sirotkin <beowulfenator@gmail.com>
  * @since 2.0.4
+ * @implements \Iterator<int|string|null, mixed>
  */
 class BatchQueryResult extends BaseObject implements \Iterator
 {
@@ -57,31 +59,24 @@ class BatchQueryResult extends BaseObject implements \Iterator
      */
     public $each = false;
     /**
-     * @var DataReader the data reader associated with this batch query.
+     * @var array<mixed>|null the data retrieved in the current batch
      */
-    private $_dataReader;
-    /**
-     * @var array the data retrieved in the current batch
-     */
-    private $_batch;
+    private ?array $_batch = null;
     /**
      * @var mixed the value for the current iteration
      */
-    private $_value;
+    private mixed $_value = null;
     /**
-     * @var string|int the key for the current iteration
+     * @var string|int|null the key for the current iteration
      */
-    private $_key;
+    private int|string|null $_key = null;
     /**
      * @var string the amount of time to keep the scroll window open
      * (in Elasticsearch [time units](https://www.elastic.co/guide/en/elasticsearch/reference/current/common-options.html#time-units).
      */
     public $scrollWindow = '1m';
 
-    /*
-     * @var string internal Elasticsearch scroll id
-     */
-    private $_lastScrollId = null;
+    private ?string $_lastScrollId = null;
 
 
     /**
@@ -97,7 +92,7 @@ class BatchQueryResult extends BaseObject implements \Iterator
      * Resets the batch query.
      * This method will clean up the existing batch query so that a new batch query can be performed.
      */
-    public function reset()
+    public function reset(): void
     {
         if (isset($this->_lastScrollId)) {
             $this->query->createCommand($this->db)->clearScroll(['scroll_id' => $this->_lastScrollId]);
@@ -113,8 +108,8 @@ class BatchQueryResult extends BaseObject implements \Iterator
      * Resets the iterator to the initial state.
      * This method is required by the interface [[\Iterator]].
      */
-    #[ReturnTypeWillChange]
-    public function rewind()
+    #[\Override]
+    public function rewind(): void
     {
         $this->reset();
         $this->next();
@@ -124,10 +119,10 @@ class BatchQueryResult extends BaseObject implements \Iterator
      * Moves the internal pointer to the next dataset.
      * This method is required by the interface [[\Iterator]].
      */
-    #[ReturnTypeWillChange]
-    public function next()
+    #[\Override]
+    public function next(): void
     {
-        if ($this->_batch === null || !$this->each || $this->each && next($this->_batch) === false) {
+        if ($this->_batch === null || !$this->each || next($this->_batch) === false) {
             $this->_batch = $this->fetchData();
             reset($this->_batch);
         }
@@ -143,13 +138,13 @@ class BatchQueryResult extends BaseObject implements \Iterator
             }
         } else {
             $this->_value = $this->_batch;
-            $this->_key = $this->_key === null ? 0 : $this->_key + 1;
+            $this->_key = $this->_key === null ? 0 : (int) $this->_key + 1;
         }
     }
 
     /**
      * Fetches the next batch of data.
-     * @return array the data fetched
+     * @return array<mixed> the data fetched
      */
     protected function fetchData()
     {
@@ -185,10 +180,10 @@ class BatchQueryResult extends BaseObject implements \Iterator
     /**
      * Returns the index of the current dataset.
      * This method is required by the interface [[\Iterator]].
-     * @return int the index of the current row.
+     * @return int|string|null the index of the current row.
      */
-    #[ReturnTypeWillChange]
-    public function key()
+    #[\Override]
+    public function key(): int|string|null
     {
         return $this->_key;
     }
@@ -198,8 +193,8 @@ class BatchQueryResult extends BaseObject implements \Iterator
      * This method is required by the interface [[\Iterator]].
      * @return mixed the current dataset.
      */
-    #[ReturnTypeWillChange]
-    public function current()
+    #[\Override]
+    public function current(): mixed
     {
         return $this->_value;
     }
@@ -209,8 +204,8 @@ class BatchQueryResult extends BaseObject implements \Iterator
      * This method is required by the interface [[\Iterator]].
      * @return bool whether there is a valid dataset at the current position.
      */
-    #[ReturnTypeWillChange]
-    public function valid()
+    #[\Override]
+    public function valid(): bool
     {
         return !empty($this->_batch);
     }

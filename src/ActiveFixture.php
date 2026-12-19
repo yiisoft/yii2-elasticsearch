@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\elasticsearch;
 
 use yii\base\InvalidConfigException;
@@ -30,19 +32,19 @@ use yii\test\BaseActiveFixture;
 class ActiveFixture extends BaseActiveFixture
 {
     /**
-     * @var Connection|string the DB connection object or the application component ID of the DB connection.
+     * @var Connection|string|array<mixed> the DB connection object or the application component ID of the DB connection.
      * After the DbFixture object is created, if you want to change this property, you should only assign it
      * with a DB connection object.
      */
     public $db = 'elasticsearch';
     /**
-     * @var string the name of the index that this fixture is about. If this property is not set,
+     * @var string|null the name of the index that this fixture is about. If this property is not set,
      * the name will be determined via [[modelClass]].
      * @see modelClass
      */
     public $index;
     /**
-     * @var string the name of the type that this fixture is about. If this property is not set,
+     * @var string|null the name of the type that this fixture is about. If this property is not set,
      * the name will be determined via [[modelClass]].
      * @see modelClass
      */
@@ -60,10 +62,11 @@ class ActiveFixture extends BaseActiveFixture
     /**
      * @inheritdoc
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
-        if (!isset($this->modelClass) && (!isset($this->index) || !isset($this->type))) {
+        if (empty($this->modelClass) && (!isset($this->index) || !isset($this->type))) {
             throw new InvalidConfigException('Either "modelClass" or "index" and "type" must be set.');
         }
         /* @var $modelClass ActiveRecord */
@@ -85,7 +88,8 @@ class ActiveFixture extends BaseActiveFixture
      * If you override this method, you should consider calling the parent implementation
      * so that the data returned by [[getData()]] can be populated into the index.
      */
-    public function load()
+    #[\Override]
+    public function load(): void
     {
         $this->resetIndex();
         $this->data = [];
@@ -102,7 +106,7 @@ class ActiveFixture extends BaseActiveFixture
             }
 
             try {
-                $response = $this->db->createCommand()->insert($this->index, $this->type, $row, $id, $options);
+                $response = $this->getConnection()->createCommand()->insert((string) $this->index, $this->type, $row, $id, $options);
             } catch (\yii\db\Exception $e) {
                 throw new \yii\base\Exception("Failed to insert fixture data \"$alias\": " . $e->getMessage() . "\n" . print_r($e->errorInfo, true), $e->getCode(), $e);
             }
@@ -112,7 +116,7 @@ class ActiveFixture extends BaseActiveFixture
             $this->data[$alias] = $row;
         }
         // ensure all data is flushed and immediately available in the test
-        $this->db->createCommand()->refreshIndex($this->index);
+        $this->getConnection()->createCommand()->refreshIndex((string) $this->index);
     }
 
     /**
@@ -123,13 +127,14 @@ class ActiveFixture extends BaseActiveFixture
      *
      * If the data file does not exist, an empty array will be returned.
      *
-     * @return array the data rows to be inserted into the database index.
+     * @return array<mixed> the data rows to be inserted into the database index.
      */
+    #[\Override]
     protected function getData()
     {
         if ($this->dataFile === null) {
             $class = new \ReflectionClass($this);
-            $dataFile = dirname($class->getFileName()) . "/data/{$this->index}/{$this->type}.php";
+            $dataFile = dirname((string) $class->getFileName()) . "/data/{$this->index}/{$this->type}.php";
             return is_file($dataFile) ? require($dataFile) : [];
         } else {
             return parent::getData();
@@ -140,12 +145,20 @@ class ActiveFixture extends BaseActiveFixture
      * Removes all existing data from the specified index and type.
      * This method is called before populating fixture data into the index associated with this fixture.
      */
-    protected function resetIndex()
+    protected function resetIndex(): void
     {
-        $this->db->createCommand([
+        $this->getConnection()->createCommand([
             'index' => $this->index,
             'type' => $this->type,
             'queryParts' => ['query' => ['match_all' => new \stdClass()]],
         ])->deleteByQuery();
+    }
+
+    private function getConnection(): Connection
+    {
+        if (!$this->db instanceof Connection) {
+            throw new InvalidConfigException('Expected an Elasticsearch connection.');
+        }
+        return $this->db;
     }
 }
