@@ -108,7 +108,7 @@ class ActiveFixture extends BaseActiveFixture
             try {
                 $response = $this->getConnection()->createCommand()->insert((string) $this->index, $this->type, $row, $id, $options);
             } catch (\yii\db\Exception $e) {
-                throw new \yii\base\Exception("Failed to insert fixture data \"$alias\": " . $e->getMessage() . "\n" . print_r($e->errorInfo, true), $e->getCode(), $e);
+                throw new \yii\base\Exception("Failed to insert fixture data \"$alias\": " . $e->getMessage() . "\n" . print_r($e->errorInfo, true), (int) $e->getCode(), $e);
             }
             if ($id === null) {
                 $row[$idField] = $response['_id'];

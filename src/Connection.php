@@ -203,6 +203,7 @@ class Connection extends Component
             // Temporary workaround - simply ignore all invalid nodes
             if (!isset($node['http']['publish_address'])) {
                 unset($nodes[$key]);
+                continue;
             }
             $node['http_address'] = $node['http']['publish_address'];
 
@@ -237,7 +238,7 @@ class Connection extends Component
             return;
         }
         Yii::debug('Closing connection to Elasticsearch. Active node was: '
-            . $this->nodes[$this->activeNode]['http']['publish_address'], __CLASS__);
+            . $this->nodes[$this->activeNode]['http_address'], __CLASS__);
         $this->activeNode = null;
         $this->_curl = null;
     }
@@ -430,7 +431,6 @@ class Connection extends Component
 
         // response body and headers
         $headers = [];
-        $headersFinished = false;
         $body = '';
 
         $options = [
@@ -447,13 +447,10 @@ class Connection extends Component
                 $body .= $data;
                 return mb_strlen($data, '8bit');
             },
-            CURLOPT_HEADERFUNCTION => function ($curl, $data) use (&$headers, &$headersFinished) {
-                if ($data === '') {
-                    $headersFinished = true;
-                } elseif ($headersFinished) {
-                    $headersFinished = false;
-                }
-                if (!$headersFinished && ($pos = strpos($data, ':')) !== false) {
+            CURLOPT_HEADERFUNCTION => function ($curl, $data) use (&$headers) {
+                if (str_starts_with($data, 'HTTP/')) {
+                    $headers = [];
+                } elseif (($pos = strpos($data, ':')) !== false) {
                     $headers[strtolower(substr($data, 0, $pos))] = trim(substr($data, $pos + 1));
                 }
                 return mb_strlen($data, '8bit');
@@ -533,6 +530,21 @@ class Connection extends Component
             Yii::endProfile($profile, __METHOD__);
         }
 
+        return $this->parseResponse($method, $url, $requestBody, $responseCode, $headers, $body, $raw);
+    }
+
+    /**
+     * @param array<string, string> $headers
+     */
+    private function parseResponse(
+        string $method,
+        string $url,
+        ?string $requestBody,
+        int $responseCode,
+        array $headers,
+        string $body,
+        bool $raw
+    ): mixed {
         if ($responseCode >= 200 && $responseCode < 300) {
             if ($method === 'HEAD') {
                 return true;
@@ -555,7 +567,7 @@ class Connection extends Component
                         return $raw ? $body : array_filter(explode("\n", $body));
                     }
                 }
-                throw new Exception('Unsupported data received from Elasticsearch: ' . $headers['content-type'], [
+                throw new Exception('Unsupported data received from Elasticsearch: ' . ($headers['content-type'] ?? 'unknown'), [
                     'requestMethod' => $method,
                     'requestUrl' => $url,
                     'requestBody' => $requestBody,

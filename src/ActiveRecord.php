@@ -513,9 +513,6 @@ class ActiveRecord extends BaseActiveRecord
 
         $pk = static::primaryKey()[0];
         $this->$pk = $response['_id'];
-        if ($pk != '_id') {
-            $values[$pk] = $response['_id'];
-        }
         $this->_version = $response['_version'];
         $this->_score = null;
 
