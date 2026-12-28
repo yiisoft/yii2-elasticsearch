@@ -30,7 +30,7 @@
         "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-phpunit": "^2.1",
         "rector/rector": "^2.9",
-        "mspirkov/yii2-rector": "^0.2",
+        "mspirkov/yii2-rector": "^1.0",
         "friendsofphp/php-cs-fixer": "^3.95"
     },
     "autoload": {
